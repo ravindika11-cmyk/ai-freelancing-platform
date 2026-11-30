@@ -1,0 +1,1 @@
+-- Row-count check (run after the build). Owner: Yuhaska. Paste the code from your guide here: select everything (Ctrl+A), paste, save (Ctrl+S).

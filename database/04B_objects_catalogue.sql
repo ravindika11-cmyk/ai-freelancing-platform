@@ -1,0 +1,1 @@
+-- 04B: Views, functions, procedures and trigger for Module B (run after all 03 files). Owner: Onadi. 

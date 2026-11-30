@@ -1,0 +1,1 @@
+-- 99: Reset (deletes the whole database). Owner: Yuhaska. 

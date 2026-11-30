@@ -1,0 +1,1 @@
+-- 02D: Tables for Module D, Assignments and payments (run after 02C). Owner: Hiruni. 
