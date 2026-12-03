@@ -1,83 +1,22 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
 {% extends 'base.html' %}
 {% set active_page = 'services' %}
-{% block title %}AI Services Catalogue — AI Freelance Hub{% endblock %}
-{% block page_title %}AI Services Catalogue{% endblock %}
-{% block page_subtitle %}Configure platform AI services, base fees, and monitor project demand{% endblock %}
+{% block title %}AI services catalogue{% endblock %}
+{% block page_title %}AI services catalogue{% endblock %}
 {% block content %}
-      
-    <div style="display:grid; grid-template-columns: 1.7fr 1fr; gap:1.5rem;">
-      <div class="card">
-        <div class="table-toolbar">
-          <input type="text" id="srvAdminSearch" placeholder="Search services..." style="width:240px;" onkeyup="filterTable('srvAdminSearch', 'srvAdminTable')" />
-        </div>
-        <div class="table-responsive">
-          <table id="srvAdminTable">
-            <thead>
-              <tr>
-                <th>Service</th>
-                <th>Category</th>
-                <th>Base Fee</th>
-                <th>Projects</th>
-                <th>Total Budget</th>
-                <th class="admin-only-control" style="text-align:right;">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Custom LLM Fine-Tuning</strong></td>
-                <td>Generative AI</td>
-                <td>$1,200.00</td>
-                <td>14</td>
-                <td>$44,800.00</td>
-                <td class="row-actions admin-only-control"><button class="btn btn-secondary btn-sm">Edit</button></td>
-              </tr>
-              <tr>
-                <td><strong>RAG Chatbot</strong></td>
-                <td>Generative AI</td>
-                <td>$800.00</td>
-                <td>22</td>
-                <td>$38,500.00</td>
-                <td class="row-actions admin-only-control"><button class="btn btn-secondary btn-sm">Edit</button></td>
-              </tr>
-              <tr>
-                <td><strong>Computer Vision Pipeline</strong></td>
-                <td>Computer Vision</td>
-                <td>$1,500.00</td>
-                <td>9</td>
-                <td>$31,200.00</td>
-                <td class="row-actions admin-only-control"><button class="btn btn-secondary btn-sm">Edit</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card admin-only-control">
-        <h3 class="card-title" style="margin-bottom:1rem;">Add Service</h3>
-        <form method="post">
-          <div class="form-group">
-            <label>Service Name <span class="required">*</span></label>
-            <input name="service_name" type="text" id="admSrvName" required placeholder="e.g., Voice Synthesis & ASR" />
-          </div>
-          <div class="form-group">
-            <label>Category <span class="required">*</span></label>
-            <select name="category_id" id="admSrvCat">
-              <option value="Generative AI">Generative AI</option>
-              <option value="Computer Vision">Computer Vision</option>
-              <option value="Deep Learning">Deep Learning</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Base Fee (USD) <span class="required">*</span></label>
-            <input name="base_fee" type="number" id="admSrvFee" min="50" step="10" required placeholder="1000" />
-          </div>
-          <div class="form-group">
-            <label>Description</label>
-            <textarea name="description" rows="3" placeholder="Scope of service..."></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary">Save Service</button>
-        </form>
-      </div>
-    </div>
+<div class="card"><h2 class="card-title">Service demand</h2>
+<div class="table-responsive"><table><thead><tr><th>Service</th><th>Category</th><th>Description</th><th>Base fee</th><th>Projects</th><th>Budget</th></tr></thead><tbody>
+{% for r in services %}<tr><td>{{ r.ServiceName }}</td><td>{{ r.CategoryName }}</td><td>{{ r.Description or "" }}</td><td>{{ r.BaseFee|money }}</td><td>{{ r.ProjectCount }}</td><td>{{ r.TotalBudget|money }}</td></tr>{% else %}<tr><td colspan="6">No records</td></tr>{% endfor %}
+</tbody></table></div>
+</div>
+{% if session.get("role") == "Admin" %}<div class="card"><h2 class="card-title">Add or edit service</h2>
+<p>For edits, select the existing record and enter all replacement values.</p><form method="post">
+<input type="hidden" name="kind" value="service">
+<label>Record to edit (leave blank to add)</label><select name="record_id"><option value="">New record</option>{% for r in services %}<option value="{{ r.ServiceID }}">{{ r.ServiceName }}</option>{% endfor %}</select>
+<label>Service Name</label><input name="service_name" maxlength="100" required />
+<label>Description</label><textarea name="description" maxlength="500"></textarea>
+<label>Category Id</label><select name="category_id" required>{% for r in categories %}<option value="{{ r.CategoryID }}">{{ r.CategoryName }}</option>{% endfor %}</select>
+<label>Base Fee</label><input name="base_fee" type="number" min="0.01" step="0.01" required />
+<button class="btn btn-primary" type="submit">Save</button></form>
+</div>
+{% endif %}
 {% endblock %}
