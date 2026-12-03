@@ -1,0 +1,62 @@
+{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+{% extends 'base.html' %}
+{% set active_page = 'my_projects' %}
+{% block title %}Proposals for: Enterprise Support LLM Fine-Tuning — AI Freelance Hub{% endblock %}
+{% block page_title %}Proposals for: Enterprise Support LLM Fine-Tuning{% endblock %}
+{% block page_subtitle %}Review proposals and select a freelancer to assign this project{% endblock %}
+{% block content %}
+      
+    <div style="margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center;">
+      <a href="{{ url_for('client_my_projects') }}" class="btn btn-secondary btn-sm">&larr; Back to my projects</a>
+      <div>Project Status: <span class="badge badge-lavender" id="projectHeaderStatus">Open</span></div>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Freelancer &amp; Rating</th>
+              <th>Bid Amount</th>
+              <th>Est. Days</th>
+              <th>Cover Letter</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>Nimal Perera</strong><br>
+                <span style="font-size:0.8rem; color:#d97706;">★ 4.9 (14 reviews)</span>
+              </td>
+              <td><strong>$3,200.00</strong></td>
+              <td>14 days</td>
+              <td style="max-width:340px; font-size:0.85rem;">I have fine-tuned Llama-3 8B and Mistral models using QLoRA on 50k+ support tickets with automated Rouge/BLEU evaluation.</td>
+              <td><span class="badge badge-amber" id="p1-status">Pending</span></td>
+              <td class="row-actions">
+                <a href="{{ url_for('freelancer_profile') }}" class="btn btn-secondary btn-sm">View profile</a>
+                <button type="button" class="btn btn-primary btn-sm" id="p1-accept"
+                  onclick="confirmPost('Accept proposal', 'Accepting Nimal Perera\'s proposal will assign this project to them and automatically reject all other pending proposals. Continue?', '{{ url_for("client_accept_proposal", proposal_id=1) }}')">Accept</button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>Kavindi Silva</strong><br>
+                <span style="font-size:0.8rem; color:#d97706;">★ 4.8 (9 reviews)</span>
+              </td>
+              <td><strong>$3,450.00</strong></td>
+              <td>12 days</td>
+              <td style="max-width:340px; font-size:0.85rem;">Experienced NLP engineer offering full dataset sanitization, LoRA training, and vLLM Docker deployment.</td>
+              <td><span class="badge badge-amber" id="p2-status">Pending</span></td>
+              <td class="row-actions">
+                <a href="{{ url_for('freelancer_profile') }}" class="btn btn-secondary btn-sm">View profile</a>
+                <button type="button" class="btn btn-primary btn-sm" id="p2-accept"
+                  onclick="confirmPost('Accept proposal', 'Accepting Kavindi Silva\'s proposal will automatically reject all other pending proposals. Continue?', '{{ url_for("client_accept_proposal", proposal_id=2) }}')">Accept</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+{% endblock %}

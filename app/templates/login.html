@@ -1,0 +1,43 @@
+{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in — AI Freelance Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="brand-icon" style="color:#fff;">AI</span>
+      <span>AI Freelance Hub</span>
+    </div>
+    <h1 style="font-size:1.5rem; font-weight:700; margin-bottom:0.35rem;">Welcome back</h1>
+    <p style="color:var(--text-muted); font-size:0.875rem; margin-bottom:1.5rem;">Sign in to access your AI marketplace workspace.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">{{ message }}</div>{% endfor %}{% endwith %}
+
+    <div class="alert alert-info" style="font-size:0.8rem; margin-bottom:1.25rem;">
+      <span><strong>Demo accounts note:</strong> All demo accounts use the password <code>Demo@1234</code>.</span>
+    </div>
+
+    <form id="loginForm" method="post">
+      <div class="form-group">
+        <label for="username">Username <span class="required">*</span></label>
+        <input type="text" id="username" name="username" placeholder="e.g., nimal_ai, technova, admin1, manager1" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Password <span class="required">*</span></label>
+        <input type="password" id="password" name="password" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:0.7rem;">Log in</button>
+    </form>
+
+    <p style="text-align:center; font-size:0.875rem; color:var(--text-muted); margin-top:1.5rem;">
+      Don't have an account? <a href="{{ url_for('signup') }}" style="color:var(--indigo-primary); font-weight:600; text-decoration:none;">Sign up</a>
+    </p>
+  </div>
+</body>
+</html>
