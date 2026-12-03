@@ -1,0 +1,71 @@
+{# New page: freelancers can raise complaints too (brief: either side). Created with AI assistance (Claude). Declare in the GenAI declaration. #}
+{% extends 'base.html' %}
+{% set active_page = 'complaints' %}
+{% block title %}Complaints — AI Freelance Hub{% endblock %}
+{% block page_title %}Complaints{% endblock %}
+{% block page_subtitle %}Raise a dispute on one of your assignments or track ongoing resolutions{% endblock %}
+{% block content %}
+      
+    <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:1.5rem;">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">My Complaints</h2>
+          <select id="clCompFilter" style="width:160px;" onchange="filterClComp()">
+            <option value="">All Statuses</option>
+            <option value="Open">Open</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+        <div class="table-responsive">
+          <table id="clCompTable">
+            <thead><tr><th>Assignment</th><th>Issue</th><th>Status</th><th>Handled By</th><th>Date</th></tr></thead>
+            <tbody>
+              <tr data-status="Under Review">
+                <td><strong>Customer Churn Prediction Engine</strong></td>
+                <td>Client delayed approval of milestone deliverables</td>
+                <td><span class="badge badge-amber">Under Review</span></td>
+                <td>E. Yeshika</td>
+                <td>2026-11-25</td>
+              </tr>
+              <tr data-status="Resolved">
+                <td><strong>Automated Invoice Extractor</strong></td>
+                <td>Payment reference mismatch</td>
+                <td><span class="badge badge-green">Resolved</span></td>
+                <td>A. Wathsarani</td>
+                <td>2026-10-17</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">New Complaint</h2></div>
+        <form method="post">
+          <div class="form-group">
+            <label>Choose Assignment <span class="required">*</span></label>
+            <select name="assignment_id" id="compAssignSelect">
+              <option value="Customer Churn Prediction Engine">Customer Churn Prediction Engine</option>
+              <option value="Automated Invoice Extractor">Automated Invoice Extractor</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Describe the problem <span class="required">*</span></label>
+            <textarea name="description" id="compDescInput" rows="4" required placeholder="Provide details of the issue..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+      </div>
+    </div>
+{% endblock %}
+{% block extra_js %}
+  <script>
+function filterClComp() {
+        const st = document.getElementById('clCompFilter').value;
+        document.querySelectorAll('#clCompTable tbody tr').forEach(tr => {
+          tr.style.display = (!st || tr.dataset.status === st) ? '' : 'none';
+        });
+      }
+  </script>
+{% endblock %}

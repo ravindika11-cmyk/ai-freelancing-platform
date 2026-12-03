@@ -1,0 +1,85 @@
+{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+{% extends 'base.html' %}
+{% set active_page = 'payments' %}
+{% block title %}Platform Payments — AI Freelance Hub{% endblock %}
+{% block page_title %}Platform Payments{% endblock %}
+{% block page_subtitle %}Audit all platform transactions and update pending payment statuses{% endblock %}
+{% block content %}
+      
+    <div class="card">
+      <div class="table-toolbar">
+        <div class="filter-group">
+          <select id="admPayStatus" style="width:170px;" onchange="filterAdmPay()">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Paid">Paid</option>
+            <option value="Failed">Failed</option>
+            <option value="Refunded">Refunded</option>
+          </select>
+          <input type="date" id="admPayDate" style="width:170px;" onchange="filterAdmPay()" />
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table id="admPayTable">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Client</th>
+              <th>Freelancer</th>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th style="text-align:right;">Update Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-status="Pending" data-date="2026-12-01">
+              <td><strong>Customer Churn Prediction Engine</strong></td>
+              <td>TechNova Solutions</td>
+              <td>Nimal Perera</td>
+              <td>2026-12-01</td>
+              <td><strong>$1,200.00</strong></td>
+              <td>Bank Transfer</td>
+              <td><span class="badge badge-amber" id="ap1-st">Pending</span></td>
+              <td class="row-actions" id="ap1-act">
+                <button type="button" class="btn btn-success btn-sm"
+                  onclick="confirmPost('Update payment status', 'Change payment status to Paid?', '{{ url_for("admin_update_payment", payment_id=1) }}', {status: 'Paid'})">Mark Paid</button>
+                <button type="button" class="btn btn-outline-danger btn-sm"
+                  onclick="confirmPost('Update payment status', 'Change payment status to Failed?', '{{ url_for("admin_update_payment", payment_id=1) }}', {status: 'Failed'})">Failed</button>
+                <button type="button" class="btn btn-secondary btn-sm"
+                  onclick="confirmPost('Update payment status', 'Change payment status to Refunded?', '{{ url_for("admin_update_payment", payment_id=1) }}', {status: 'Refunded'})">Refund</button>
+              </td>
+            </tr>
+            <tr data-status="Paid" data-date="2026-11-20">
+              <td><strong>Customer Churn Prediction Engine</strong></td>
+              <td>TechNova Solutions</td>
+              <td>Nimal Perera</td>
+              <td>2026-11-20</td>
+              <td><strong>$1,200.00</strong></td>
+              <td>Bank Transfer</td>
+              <td><span class="badge badge-green" id="ap2-st">Paid</span></td>
+              <td class="row-actions">
+                <button type="button" class="btn btn-secondary btn-sm"
+                  onclick="confirmPost('Update payment status', 'Change payment status to Refunded?', '{{ url_for("admin_update_payment", payment_id=2) }}', {status: 'Refunded'})">Refund</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+{% endblock %}
+{% block extra_js %}
+  <script>
+function filterAdmPay() {
+        const st = document.getElementById('admPayStatus').value;
+        const dt = document.getElementById('admPayDate').value;
+        document.querySelectorAll('#admPayTable tbody tr').forEach(tr => {
+          const m1 = !st || tr.dataset.status === st;
+          const m2 = !dt || tr.dataset.date === dt;
+          tr.style.display = (m1 && m2) ? '' : 'none';
+        });
+      }
+  </script>
+{% endblock %}

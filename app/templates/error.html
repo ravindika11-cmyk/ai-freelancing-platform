@@ -1,0 +1,24 @@
+{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Error — AI Freelance Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='error.css') }}">
+</head>
+<body>
+  <div class="error-card">
+    <div style="width:56px; height:56px; border-radius:50%; background:var(--badge-red-bg); color:var(--badge-red-text); display:inline-flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:800; margin-bottom:1rem;">!</div>
+    <h1 style="font-size:1.5rem; font-weight:700; margin-bottom:0.5rem;">Access Restricted or Page Not Found</h1>
+    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">
+      The page you requested could not be found, is not allowed for your account role, or encountered a server error.
+    </p>
+    <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+      <a href="{{ url_for('freelancer_browse_projects') }}" class="btn btn-primary">Back to my pages</a>
+      <a href="{{ url_for('login') }}" class="btn btn-secondary">Log in</a>
+    </div>
+  </div>
+</body>
+</html>

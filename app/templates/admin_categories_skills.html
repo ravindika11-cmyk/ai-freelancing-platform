@@ -1,0 +1,101 @@
+{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+{% extends 'base.html' %}
+{% set active_page = 'categories_skills' %}
+{% block title %}Categories and Skills — AI Freelance Hub{% endblock %}
+{% block page_title %}Categories and Skills{% endblock %}
+{% block page_subtitle %}Organize AI domains and technical skill taxonomies{% endblock %}
+{% block content %}
+      
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchCatTab('skillsPane', this)">Skills</button>
+      <button type="button" class="tab-btn" onclick="switchCatTab('categoriesPane', this)">Categories</button>
+      <a href="{{ url_for('admin_services') }}" class="tab-btn" style="text-decoration:none;">Services &rarr;</a>
+    </div>
+
+    <div id="skillsPane">
+      <div style="display:grid; grid-template-columns: 1.6fr 1fr; gap:1.5rem;">
+        <div class="card">
+          <div class="table-toolbar">
+            <input type="text" id="skillTaxSearch" placeholder="Search skills..." style="width:240px;" onkeyup="filterTable('skillTaxSearch', 'skillTaxTable')" />
+          </div>
+          <div class="table-responsive">
+            <table id="skillTaxTable">
+              <thead><tr><th>Skill</th><th>Category</th><th>Freelancers</th><th class="admin-only-control" style="text-align:right;">Action</th></tr></thead>
+              <tbody>
+                <tr><td><strong>PyTorch</strong></td><td>Deep Learning</td><td>24</td><td class="row-actions admin-only-control"><button class="btn btn-secondary btn-sm">Edit</button></td></tr>
+                <tr><td><strong>LLM Fine-Tuning</strong></td><td>Generative AI</td><td>18</td><td class="row-actions admin-only-control"><button class="btn btn-secondary btn-sm">Edit</button></td></tr>
+                <tr><td><strong>OpenCV</strong></td><td>Computer Vision</td><td>15</td><td class="row-actions admin-only-control"><button class="btn btn-secondary btn-sm">Edit</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card admin-only-control">
+          <h3 class="card-title" style="margin-bottom:1rem;">Add a Skill</h3>
+          <form method="post">
+          <input type="hidden" name="form_name" value="add_skill" />
+            <div class="form-group">
+              <label>Skill Name <span class="required">*</span></label>
+              <input name="skill_name" type="text" id="newSkillName" required placeholder="e.g., HuggingFace Transformers" />
+            </div>
+            <div class="form-group">
+              <label>Category <span class="required">*</span></label>
+              <select name="category_id" id="newSkillCat">
+                <option value="Generative AI">Generative AI</option>
+                <option value="Deep Learning">Deep Learning</option>
+                <option value="Computer Vision">Computer Vision</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <textarea name="description" rows="3" placeholder="Brief skill description..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Skill</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="categoriesPane" style="display:none;">
+      <div style="display:grid; grid-template-columns: 1.6fr 1fr; gap:1.5rem;">
+        <div class="card">
+          <div class="table-responsive">
+            <table id="catListTable">
+              <thead><tr><th>Category Name</th><th>Description</th><th class="admin-only-control" style="text-align:right;">Action</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Generative AI</strong></td><td>LLMs, diffusion models, and RAG systems</td><td class="row-actions admin-only-control"><button class="btn btn-secondary btn-sm">Edit</button></td></tr>
+                <tr><td><strong>Computer Vision</strong></td><td>Object detection, OCR, and video analytics</td><td class="row-actions admin-only-control"><button class="btn btn-secondary btn-sm">Edit</button></td></tr>
+                <tr><td><strong>Deep Learning</strong></td><td>Neural network architectures and model optimization</td><td class="row-actions admin-only-control"><button class="btn btn-secondary btn-sm">Edit</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card admin-only-control">
+          <h3 class="card-title" style="margin-bottom:1rem;">Add Category</h3>
+          <form method="post">
+          <input type="hidden" name="form_name" value="add_category" />
+            <div class="form-group">
+              <label>Category Name <span class="required">*</span></label>
+              <input name="category_name" type="text" id="newCatName" required />
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <textarea name="description" id="newCatDesc" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Category</button>
+          </form>
+        </div>
+      </div>
+    </div>
+{% endblock %}
+{% block extra_js %}
+  <script>
+function switchCatTab(paneId, btn) {
+        document.getElementById('skillsPane').style.display = 'none';
+        document.getElementById('categoriesPane').style.display = 'none';
+        document.getElementById(paneId).style.display = 'block';
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+  </script>
+{% endblock %}
