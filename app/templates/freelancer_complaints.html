@@ -1,71 +1,78 @@
-{# New page: freelancers can raise complaints too (brief: either side). Created with AI assistance (Claude). Declare in the GenAI declaration. #}
-{% extends 'base.html' %}
-{% set active_page = 'complaints' %}
-{% block title %}Complaints — AI Freelance Hub{% endblock %}
-{% block page_title %}Complaints{% endblock %}
-{% block page_subtitle %}Raise a dispute on one of your assignments or track ongoing resolutions{% endblock %}
+{% extends "base.html" %}
+{% block title %}Freelancer Complaints{% endblock %}
 {% block content %}
-      
-    <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:1.5rem;">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">My Complaints</h2>
+<div class="card">
+  <div class="card-header"><h2 class="card-title">Raise a Complaint</h2></div>
+  <div class="card-body">
+    <form method="post">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Assignment <span class="required">*</span></label>
+          <select name="assignment_id" id="compAssignSelect" required>
+            <option value="">-- Select Assignment --</option>
+            {% for a in assignments %}
+            <option value="{{ a.AssignmentID }}">#{{ a.AssignmentID }} - {{ a.ProjectTitle }} ({{ a.AssignmentStatus }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Filter Status</label>
           <select id="clCompFilter" style="width:160px;" onchange="filterClComp()">
-            <option value="">All Statuses</option>
+            <option value="ALL">All</option>
             <option value="Open">Open</option>
             <option value="Under Review">Under Review</option>
             <option value="Resolved">Resolved</option>
+            <option value="Closed">Closed</option>
           </select>
         </div>
-        <div class="table-responsive">
-          <table id="clCompTable">
-            <thead><tr><th>Assignment</th><th>Issue</th><th>Status</th><th>Handled By</th><th>Date</th></tr></thead>
-            <tbody>
-              <tr data-status="Under Review">
-                <td><strong>Customer Churn Prediction Engine</strong></td>
-                <td>Client delayed approval of milestone deliverables</td>
-                <td><span class="badge badge-amber">Under Review</span></td>
-                <td>E. Yeshika</td>
-                <td>2026-11-25</td>
-              </tr>
-              <tr data-status="Resolved">
-                <td><strong>Automated Invoice Extractor</strong></td>
-                <td>Payment reference mismatch</td>
-                <td><span class="badge badge-green">Resolved</span></td>
-                <td>A. Wathsarani</td>
-                <td>2026-10-17</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
       </div>
+      <div class="form-group">
+        <label>Description <span class="required">*</span></label>
+        <input name="description" type="text" placeholder="Describe the issue clearly..." required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Submit Complaint</button>
+    </form>
+  </div>
+</div>
 
-      <div class="card">
-        <div class="card-header"><h2 class="card-title">New Complaint</h2></div>
-        <form method="post">
-          <div class="form-group">
-            <label>Choose Assignment <span class="required">*</span></label>
-            <select name="assignment_id" id="compAssignSelect">
-              <option value="Customer Churn Prediction Engine">Customer Churn Prediction Engine</option>
-              <option value="Automated Invoice Extractor">Automated Invoice Extractor</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Describe the problem <span class="required">*</span></label>
-            <textarea name="description" id="compDescInput" rows="4" required placeholder="Provide details of the issue..."></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary">Submit</button>
-        </form>
-      </div>
-    </div>
-{% endblock %}
-{% block extra_js %}
-  <script>
+<div class="card">
+  <div class="card-header"><h3 class="card-title">My Complaints</h3></div>
+  <div class="card-body">
+    <table id="clCompTable" class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Assignment</th>
+          <th>Project</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Raised</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+        <tr data-status="{{ c.ComplaintStatus }}">
+          <td>#{{ c.ComplaintID }}</td>
+          <td>#{{ c.AssignmentID }}</td>
+          <td>{{ c.ProjectTitle }}</td>
+          <td>{{ c.Description }}</td>
+          <td>{{ c.ComplaintStatus }}</td>
+          <td>{{ c.DateRaised|date }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No complaints found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
 function filterClComp() {
-        const st = document.getElementById('clCompFilter').value;
-        document.querySelectorAll('#clCompTable tbody tr').forEach(tr => {
-          tr.style.display = (!st || tr.dataset.status === st) ? '' : 'none';
-        });
-      }
-  </script>
+  const val = document.getElementById('clCompFilter').value;
+  document.querySelectorAll('#clCompTable tbody tr').forEach(tr => {
+    const st = tr.getAttribute('data-status');
+    tr.style.display = (!st || val === 'ALL' || st === val) ? '' : 'none';
+  });
+}
+</script>
 {% endblock %}
