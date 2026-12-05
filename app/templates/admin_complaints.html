@@ -29,45 +29,34 @@
               <th class="admin-only-control" style="text-align:right;">Actions</th>
             </tr>
           </thead>
-          <tbody>
-            <tr data-status="Open">
-              <td><strong>#CMP-104</strong></td>
-              <td>Nimal Perera (Freelancer)</td>
-              <td><strong>Enterprise LLM</strong> &mdash; Delayed dataset access</td>
-              <td><span class="badge badge-lavender" id="c104-st">Open</span></td>
-              <td id="c104-by">Unassigned</td>
-              <td class="row-actions admin-only-control" id="c104-act">
+                    <tbody>
+            {% for row in rows %}
+            <tr data-status="{{ row.ComplaintStatus }}">
+              <td>
+                <strong>#CMP-{{ row.ComplaintID }}</strong>
+                <br><small>{{ row.DateRaised or '' }}</small>
+              </td>
+              <td>{{ row.RaisedByRole or 'Unknown' }}</td>
+              <td>
+                <strong>Assignment #{{ row.AssignmentID or 'N/A' }}</strong>
+                &mdash; {{ row.Description or 'No description' }}
+              </td>
+              <td>
+                <span class="badge badge-lavender">{{ row.ComplaintStatus }}</span>
+              </td>
+              <td>{{ row.StaffID or 'Unassigned' }}</td>
+              <td class="row-actions admin-only-control" style="text-align:right;">
                 <button type="button" class="btn btn-primary btn-sm"
-                  onclick="confirmPost('Update complaint', 'Set complaint #CMP-104 to Under Review?', '{{ url_for("admin_update_complaint", complaint_id=104) }}', {status: 'Under Review'})">Take</button>
+                  onclick="confirmPost('Update complaint', 'Set complaint #CMP-{{ row.ComplaintID }} to Under Review?', '{{ url_for('admin_update_complaint', complaint_id=row.ComplaintID) }}', {status: 'Under Review'})">Take</button>
                 <button type="button" class="btn btn-success btn-sm"
-                  onclick="confirmPost('Update complaint', 'Set complaint #CMP-104 to Resolved?', '{{ url_for("admin_update_complaint", complaint_id=104) }}', {status: 'Resolved'})">Resolve</button>
-                <button type="button" class="btn btn-secondary btn-sm"
-                  onclick="confirmPost('Update complaint', 'Set complaint #CMP-104 to Closed?', '{{ url_for("admin_update_complaint", complaint_id=104) }}', {status: 'Closed'})">Close</button>
+                  onclick="confirmPost('Update complaint', 'Resolve complaint #CMP-{{ row.ComplaintID }}?', '{{ url_for('admin_update_complaint', complaint_id=row.ComplaintID) }}', {status: 'Resolved'})">Resolve</button>
+                <button type="button" class="btn btn-sm"
+                  onclick="confirmPost('Update complaint', 'Close complaint #CMP-{{ row.ComplaintID }}?', '{{ url_for('admin_update_complaint', complaint_id=row.ComplaintID) }}', {status: 'Closed'})">Close</button>
               </td>
             </tr>
-            <tr data-status="Under Review">
-              <td><strong>#CMP-103</strong></td>
-              <td>TechNova Solutions (Client)</td>
-              <td><strong>Customer Churn Engine</strong> &mdash; Dataset schema clarification delay</td>
-              <td><span class="badge badge-amber" id="c103-st">Under Review</span></td>
-              <td>E. Yeshika</td>
-              <td class="row-actions admin-only-control">
-                <button type="button" class="btn btn-success btn-sm"
-                  onclick="confirmPost('Update complaint', 'Set complaint #CMP-103 to Resolved?', '{{ url_for("admin_update_complaint", complaint_id=103) }}', {status: 'Resolved'})">Resolve</button>
-                <button type="button" class="btn btn-secondary btn-sm"
-                  onclick="confirmPost('Update complaint', 'Set complaint #CMP-103 to Closed?', '{{ url_for("admin_update_complaint", complaint_id=103) }}', {status: 'Closed'})">Close</button>
-              </td>
-            </tr>
-            <tr data-status="Resolved">
-              <td><strong>#CMP-101</strong></td>
-              <td>TechNova Solutions (Client)</td>
-              <td><strong>Automated Invoice Extractor</strong> &mdash; Invoice reference mismatch</td>
-              <td><span class="badge badge-green">Resolved</span></td>
-              <td>A. Wathsarani</td>
-              <td class="row-actions admin-only-control">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="confirmPost('Update complaint', 'Set complaint #CMP-101 to Closed?', '{{ url_for("admin_update_complaint", complaint_id=101) }}', {status: 'Closed'})">Close</button>
-              </td>
-            </tr>
+            {% else %}
+            <tr><td colspan="6">No complaints found.</td></tr>
+            {% endfor %}
           </tbody>
         </table>
       </div>
