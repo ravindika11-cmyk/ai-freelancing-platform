@@ -1,0 +1,22 @@
+# Secrets and local settings (never commit these - the repository will be public)
+config.py
+.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# SQL Server files and backups
+*.bak
+*.mdf
+*.ldf
+
+config.py

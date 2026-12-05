@@ -1,0 +1,86 @@
+{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+{% extends 'base.html' %}
+{% set active_page = 'complaints' %}
+{% block title %}Complaints & Disputes — AI Freelance Hub{% endblock %}
+{% block page_title %}Complaints & Disputes{% endblock %}
+{% block page_subtitle %}Assign, investigate, and resolve user complaints across assignments{% endblock %}
+{% block content %}
+      
+    <div class="card">
+      <div class="table-toolbar">
+        <div class="tabs" style="margin-bottom:0; border-bottom:none;">
+          <button type="button" class="tab-btn active" onclick="filterCompTab('', this)">All</button>
+          <button type="button" class="tab-btn" onclick="filterCompTab('Open', this)">Open</button>
+          <button type="button" class="tab-btn" onclick="filterCompTab('Under Review', this)">Under review</button>
+          <button type="button" class="tab-btn" onclick="filterCompTab('Resolved', this)">Resolved</button>
+        </div>
+        <input type="text" id="admCompSearch" placeholder="Search ID, user, or project..." style="width:240px;" onkeyup="filterTable('admCompSearch', 'admCompTable')" />
+      </div>
+
+      <div class="table-responsive">
+        <table id="admCompTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>From</th>
+              <th>Project &amp; Issue</th>
+              <th>Status</th>
+              <th>Handled By</th>
+              <th class="admin-only-control" style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-status="Open">
+              <td><strong>#CMP-104</strong></td>
+              <td>Nimal Perera (Freelancer)</td>
+              <td><strong>Enterprise LLM</strong> &mdash; Delayed dataset access</td>
+              <td><span class="badge badge-lavender" id="c104-st">Open</span></td>
+              <td id="c104-by">Unassigned</td>
+              <td class="row-actions admin-only-control" id="c104-act">
+                <button type="button" class="btn btn-primary btn-sm"
+                  onclick="confirmPost('Update complaint', 'Set complaint #CMP-104 to Under Review?', '{{ url_for("admin_update_complaint", complaint_id=104) }}', {status: 'Under Review'})">Take</button>
+                <button type="button" class="btn btn-success btn-sm"
+                  onclick="confirmPost('Update complaint', 'Set complaint #CMP-104 to Resolved?', '{{ url_for("admin_update_complaint", complaint_id=104) }}', {status: 'Resolved'})">Resolve</button>
+                <button type="button" class="btn btn-secondary btn-sm"
+                  onclick="confirmPost('Update complaint', 'Set complaint #CMP-104 to Closed?', '{{ url_for("admin_update_complaint", complaint_id=104) }}', {status: 'Closed'})">Close</button>
+              </td>
+            </tr>
+            <tr data-status="Under Review">
+              <td><strong>#CMP-103</strong></td>
+              <td>TechNova Solutions (Client)</td>
+              <td><strong>Customer Churn Engine</strong> &mdash; Dataset schema clarification delay</td>
+              <td><span class="badge badge-amber" id="c103-st">Under Review</span></td>
+              <td>E. Yeshika</td>
+              <td class="row-actions admin-only-control">
+                <button type="button" class="btn btn-success btn-sm"
+                  onclick="confirmPost('Update complaint', 'Set complaint #CMP-103 to Resolved?', '{{ url_for("admin_update_complaint", complaint_id=103) }}', {status: 'Resolved'})">Resolve</button>
+                <button type="button" class="btn btn-secondary btn-sm"
+                  onclick="confirmPost('Update complaint', 'Set complaint #CMP-103 to Closed?', '{{ url_for("admin_update_complaint", complaint_id=103) }}', {status: 'Closed'})">Close</button>
+              </td>
+            </tr>
+            <tr data-status="Resolved">
+              <td><strong>#CMP-101</strong></td>
+              <td>TechNova Solutions (Client)</td>
+              <td><strong>Automated Invoice Extractor</strong> &mdash; Invoice reference mismatch</td>
+              <td><span class="badge badge-green">Resolved</span></td>
+              <td>A. Wathsarani</td>
+              <td class="row-actions admin-only-control">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="confirmPost('Update complaint', 'Set complaint #CMP-101 to Closed?', '{{ url_for("admin_update_complaint", complaint_id=101) }}', {status: 'Closed'})">Close</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+{% endblock %}
+{% block extra_js %}
+  <script>
+function filterCompTab(st, btn) {
+        document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('#admCompTable tbody tr').forEach(tr => {
+          tr.style.display = (!st || tr.dataset.status === st) ? '' : 'none';
+        });
+      }
+  </script>
+{% endblock %}

@@ -1,0 +1,139 @@
+{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+{% extends 'base.html' %}
+{% set active_page = 'dashboard' %}
+{% block title %}Manager Dashboard — AI Freelance Hub{% endblock %}
+{% block page_title %}Manager Dashboard{% endblock %}
+{% block page_subtitle %}Executive KPIs, monthly revenue trends, and platform operational health{% endblock %}
+{% block content %}
+      
+    <div class="stats-grid">
+      <a href="{{ url_for('manager_reports', tab='payments') }}" style="text-decoration:none; color:inherit;">
+        <div class="stat-card">
+          <div class="stat-label">Revenue Paid</div>
+          <div class="stat-value" style="color:#166534;">$114,500</div>
+          <div class="stat-sub">Click to open Payments report &rarr;</div>
+        </div>
+      </a>
+      <a href="{{ url_for('manager_reports', tab='projects') }}" style="text-decoration:none; color:inherit;">
+        <div class="stat-card">
+          <div class="stat-label">Active Projects</div>
+          <div class="stat-value" style="color:var(--indigo-primary);">19</div>
+          <div class="stat-sub">Click to open Projects report &rarr;</div>
+        </div>
+      </a>
+      <a href="{{ url_for('manager_reports', tab='projects') }}" style="text-decoration:none; color:inherit;">
+        <div class="stat-card">
+          <div class="stat-label">Pending Proposals</div>
+          <div class="stat-value" style="color:#92400e;">42</div>
+          <div class="stat-sub">Across 11 open projects</div>
+        </div>
+      </a>
+      <a href="{{ url_for('manager_reports', tab='freelancers') }}" style="text-decoration:none; color:inherit;">
+        <div class="stat-card">
+          <div class="stat-label">Average Rating</div>
+          <div class="stat-value">4.85 ★</div>
+          <div class="stat-sub">Click to open Freelancers report &rarr;</div>
+        </div>
+      </a>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <h2 class="card-title">Revenue by Month</h2>
+          <select id="revMonthFilter" style="width:160px;" onchange="updateRevChart()">
+            <option value="all">Last 6 Months</option>
+            <option value="q4">Q4 2026</option>
+          </select>
+        </div>
+        <canvas id="revenueBarChart" height="140"></canvas>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <h2 class="card-title">Projects by Status</h2>
+        </div>
+        <canvas id="statusDoughnutChart" height="180"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Top Freelancers by Rating</h2>
+        <a href="{{ url_for('manager_reports', tab='freelancers') }}" style="font-size:0.82rem; color:var(--indigo-primary); text-decoration:none; font-weight:600;">Full report &rarr;</a>
+      </div>
+      <canvas id="topRatedChart" height="90"></canvas>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Top Rated Freelancers</h3>
+          <a href="{{ url_for('manager_reports', tab='freelancers') }}" style="font-size:0.82rem; color:var(--indigo-primary); text-decoration:none; font-weight:600;">Full report &rarr;</a>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead><tr><th>Freelancer</th><th>Rating</th><th>Completed</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Nimal Perera</strong></td><td>4.9 ★</td><td>14</td></tr>
+              <tr><td><strong>Kavindi Silva</strong></td><td>4.8 ★</td><td>9</td></tr>
+              <tr><td><strong>Ravindu Fernando</strong></td><td>4.7 ★</td><td>7</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Complaints Needing Action</h3>
+          <a href="{{ url_for('admin_complaints') }}" style="font-size:0.82rem; color:var(--indigo-primary); text-decoration:none; font-weight:600;">View all &rarr;</a>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead><tr><th>ID</th><th>Project</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>#CMP-104</td><td>Enterprise LLM</td><td><span class="badge badge-lavender">Open</span></td></tr>
+              <tr><td>#CMP-103</td><td>Customer Churn Engine</td><td><span class="badge badge-amber">Under Review</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+{% endblock %}
+{% block extra_js %}
+  <!-- Chart.js: local copy first (app/static/chart.umd.min.js), internet copy only if the local file is missing -->
+  <script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+  <script>window.Chart || document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');</script>
+  <script>
+    /* The route passes these lists from the database views. The values after "default" are only sample data for previewing. */
+    const revLabels   = {{ rev_labels   | default(['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']) | tojson }};
+    const revValues   = {{ rev_values   | default([14200, 16800, 15900, 21400, 24800, 21400]) | tojson }};
+    const statusLabels = {{ status_labels | default(['Open', 'Assigned', 'In Progress', 'Completed', 'Cancelled']) | tojson }};
+    const statusCounts = {{ status_counts | default([11, 4, 8, 24, 3]) | tojson }};
+    const topNames    = {{ top_names    | default(['Nimal Perera', 'Kavindi Silva', 'Ravindu Fernando']) | tojson }};
+    const topRatings  = {{ top_ratings  | default([4.9, 4.8, 4.7]) | tojson }};
+
+    const revChart = new Chart(document.getElementById('revenueBarChart').getContext('2d'), {
+      type: 'bar',
+      data: { labels: revLabels, datasets: [{ label: 'Revenue Paid ($)', data: revValues, backgroundColor: '#4f46e5', borderRadius: 6 }] },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+    function updateRevChart() {
+      const last3 = document.getElementById('revMonthFilter').value === 'q4';
+      revChart.data.labels = last3 ? revLabels.slice(-3) : revLabels;
+      revChart.data.datasets[0].data = last3 ? revValues.slice(-3) : revValues;
+      revChart.update();
+    }
+
+    new Chart(document.getElementById('statusDoughnutChart').getContext('2d'), {
+      type: 'doughnut',
+      data: { labels: statusLabels, datasets: [{ data: statusCounts, backgroundColor: ['#8b5cf6', '#38bdf8', '#f59e0b', '#16a34a', '#94a3b8'] }] },
+      options: { responsive: true }
+    });
+
+    new Chart(document.getElementById('topRatedChart').getContext('2d'), {
+      type: 'bar',
+      data: { labels: topNames, datasets: [{ label: 'Average rating', data: topRatings, backgroundColor: '#16a34a', borderRadius: 6 }] },
+      options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } }, scales: { x: { min: 0, max: 5 } } }
+    });
+  </script>
+{% endblock %}

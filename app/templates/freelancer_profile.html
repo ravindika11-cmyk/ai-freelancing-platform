@@ -1,0 +1,59 @@
+{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+{% extends 'base.html' %}
+{% set active_page = 'profile' %}
+{% block title %}My profile — AI Freelance Hub{% endblock %}
+{% block page_title %}My profile{% endblock %}
+{% block page_subtitle %}Manage your public freelancer profile, hourly rate, skills, and AI services{% endblock %}
+{% block content %}
+      
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+        <div style="display:flex; gap:1.25rem; align-items:center;">
+          <div style="width:68px; height:68px; border-radius:50%; background:var(--indigo-primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:800;">NP</div>
+          <div>
+            <h2 style="font-size:1.35rem; font-weight:700;">Nimal Perera</h2>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Sri Lanka &bull; <strong>$65.00 / hr</strong> &bull; <span style="color:#d97706; font-weight:600;">★ 4.9 (14 reviews)</span></p>
+            <p style="margin-top:0.5rem; max-width:640px; font-size:0.9rem;">Senior Machine Learning &amp; NLP Engineer specializing in LLM fine-tuning, RAG architectures, and production MLOps pipelines.</p>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.65rem;">
+          <a href="{{ url_for('freelancer_edit_profile') }}" class="btn btn-primary btn-sm">Edit profile</a>
+          <a href="{{ url_for('freelancer_skills_services') }}" class="btn btn-secondary btn-sm">Manage skills and services</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Verified Skills</h3></div>
+        <div class="table-responsive">
+          <table>
+            <thead><tr><th>Skill</th><th>Level</th><th>Experience</th></tr></thead>
+            <tbody>
+              <tr><td><strong>PyTorch</strong></td><td><span class="badge badge-lavender">Expert</span></td><td>5 yrs</td></tr>
+              <tr><td><strong>LLM Fine-Tuning</strong></td><td><span class="badge badge-lavender">Advanced</span></td><td>3 yrs</td></tr>
+              <tr><td><strong>Python</strong></td><td><span class="badge badge-lavender">Expert</span></td><td>6 yrs</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Services Offered</h3></div>
+        <div class="table-responsive">
+          <table>
+            <thead><tr><th>Service</th><th>My Rate</th><th>Availability</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Custom LLM Fine-Tuning</strong></td><td>$1,500.00</td><td><span class="badge badge-green">Available</span></td></tr>
+              <tr><td><strong>RAG Chatbot</strong></td><td>$950.00</td><td><span class="badge badge-green">Available</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Recent Reviews Received</h3></div>
+      <p style="font-size:0.9rem;"><strong>FinPulse Analytics</strong> &mdash; <span style="color:#d97706;">★★★★★</span>: "Delivered clean FastAPI endpoints ahead of schedule."</p>
+    </div>
+{% endblock %}

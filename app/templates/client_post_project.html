@@ -1,0 +1,118 @@
+{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+{% extends 'base.html' %}
+{% set active_page = 'post_project' %}
+{% block title %}Post a project — AI Freelance Hub{% endblock %}
+{% block page_title %}Post a project{% endblock %}
+{% block page_subtitle %}Define project requirements and view matching AI freelancers in real time{% endblock %}
+{% block content %}
+      
+    <div style="display:grid; grid-template-columns: 1.6fr 1fr; gap:1.5rem;">
+      <div class="card">
+        <form method="post">
+          <div class="form-group">
+            <label>Project Title <span class="required">*</span></label>
+            <input name="title" type="text" placeholder="e.g., Multilingual Customer Support RAG Bot" required />
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>AI Service <span class="required">*</span></label>
+              <select name="service_id" required>
+                <option value="Custom LLM Fine-Tuning">Custom LLM Fine-Tuning</option>
+                <option value="RAG Chatbot">RAG Chatbot</option>
+                <option value="Computer Vision Pipeline">Computer Vision Pipeline</option>
+                <option value="Predictive Analytics">Predictive Analytics</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Budget (USD) <span class="required">*</span></label>
+              <input name="budget" type="number" min="100" step="50" placeholder="2500" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Deadline <span class="required">*</span></label>
+            <input name="deadline" type="date" value="2026-12-28" required />
+          </div>
+          <div class="form-group">
+            <label>Description <span class="required">*</span></label>
+            <textarea name="description" rows="4" placeholder="Describe project goals, datasets, expected deliverables, and acceptance criteria..." required></textarea>
+          </div>
+
+          <div style="background:#f8fafc; padding:1rem; border-radius:10px; border:1px solid var(--border-color); margin-bottom:1.25rem;">
+            <label style="margin-bottom:0.65rem;">Required Skills</label>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+              <select id="reqSkillSelect" style="flex:1; min-width:160px;">
+                <option value="PyTorch">PyTorch</option>
+                <option value="LLM Fine-Tuning">LLM Fine-Tuning</option>
+                <option value="LangChain">LangChain</option>
+                <option value="OpenCV">OpenCV</option>
+                <option value="Python">Python</option>
+              </select>
+              <select id="reqLevelSelect" style="width:150px;">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced" selected>Advanced</option>
+                <option value="Expert">Expert</option>
+              </select>
+              <button type="button" class="btn btn-secondary" onclick="addReqSkill()">+ Add skill</button>
+            </div>
+            <div id="reqSkillsList" style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+              <span class="badge badge-lavender">PyTorch (Advanced) <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;margin-left:4px;cursor:pointer;font-weight:bold;">&times;</button></span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Post project</button>
+            <a href="{{ url_for('client_dashboard') }}" class="btn btn-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Suggested Freelancers</h3>
+          <span class="badge badge-lavender" id="matchCountBadge">2 Matches</span>
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">Automatically updates based on the required skills you add.</p>
+        <div id="suggestedFreelancersList" style="display:flex; flex-direction:column; gap:0.85rem;">
+          <div style="border:1px solid var(--border-color); border-radius:8px; padding:0.85rem;">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>Nimal Perera</strong>
+              <span style="color:#d97706; font-weight:600; font-size:0.82rem;">★ 4.9</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted);">$65/hr &bull; Matches: PyTorch, LLM Fine-Tuning</div>
+          </div>
+          <div style="border:1px solid var(--border-color); border-radius:8px; padding:0.85rem;">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>Kavindi Silva</strong>
+              <span style="color:#d97706; font-weight:600; font-size:0.82rem;">★ 4.8</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted);">$55/hr &bull; Matches: PyTorch, LangChain</div>
+          </div>
+        </div>
+      </div>
+    </div>
+{% endblock %}
+{% block extra_js %}
+  <script>
+function addReqSkill() {
+        const sk = document.getElementById('reqSkillSelect');
+        const lv = document.getElementById('reqLevelSelect');
+        const list = document.getElementById('reqSkillsList');
+        const tag = document.createElement('span');
+        tag.className = 'badge badge-lavender';
+        tag.appendChild(document.createTextNode(sk.options[sk.selectedIndex].text + ' (' + lv.value + ') '));
+        /* these hidden fields are posted with the form: one pair per required skill */
+        [['req_skill_id', sk.value], ['req_min_proficiency', lv.value]].forEach(function (p) {
+          const h = document.createElement('input');
+          h.type = 'hidden'; h.name = p[0] + '[]'; h.value = p[1];
+          tag.appendChild(h);
+        });
+        const x = document.createElement('button');
+        x.type = 'button'; x.textContent = '\u00d7';
+        x.style.cssText = 'background:none;border:none;margin-left:4px;cursor:pointer;font-weight:bold;';
+        x.onclick = function () { tag.remove(); };
+        tag.appendChild(x);
+        list.appendChild(tag);
+      }
+  </script>
+{% endblock %}

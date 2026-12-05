@@ -1,0 +1,118 @@
+{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+{% extends 'base.html' %}
+{% set active_page = 'browse' %}
+{% block title %}Browse projects — AI Freelance Hub{% endblock %}
+{% block page_title %}Browse projects{% endblock %}
+{% block page_subtitle %}12 open projects available — 4 projects match your verified skills{% endblock %}
+{% block content %}
+      
+    <div class="card">
+      <div class="table-toolbar">
+        <div class="filter-group" style="flex:1;">
+          <input type="text" id="browseSearch" placeholder="Search by title, client, or service..." style="max-width:280px;" onkeyup="filterTable('browseSearch', 'browseTable')" />
+          <select id="serviceFilter" style="max-width:200px;" onchange="filterBrowse()">
+            <option value="">All AI Services</option>
+            <option value="Custom LLM Fine-Tuning">Custom LLM Fine-Tuning</option>
+            <option value="Computer Vision Pipeline">Computer Vision Pipeline</option>
+            <option value="Predictive Analytics">Predictive Analytics</option>
+            <option value="RAG Chatbot">RAG Chatbot</option>
+          </select>
+          <select id="budgetFilter" style="max-width:190px;" onchange="filterBrowse()">
+            <option value="">All Budget Ranges</option>
+            <option value="low">Under $1,000</option>
+            <option value="mid">$1,000 – $3,000</option>
+            <option value="high">Over $3,000</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.65rem; font-size:0.8rem;">
+          <span style="display:inline-flex; align-items:center; gap:0.35rem;">
+            <span style="width:12px; height:12px; border-radius:3px; background:#ede9fe; border:1px solid #c4b5fd; display:inline-block;"></span>
+            Matches your skills
+          </span>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table id="browseTable">
+          <thead>
+            <tr>
+              <th>Project &amp; AI Service</th>
+              <th>Client</th>
+              <th>Budget</th>
+              <th>Deadline</th>
+              <th>Proposals</th>
+              <th>Status</th>
+              <th style="text-align:right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="skill-match" data-service="Custom LLM Fine-Tuning" data-budget="3500">
+              <td>
+                <strong>Enterprise Support LLM Fine-Tuning</strong><br>
+                <span style="font-size:0.8rem; color:var(--text-muted);">Service: Custom LLM Fine-Tuning &bull; <strong style="color:var(--indigo-primary);">Skill Match</strong></span>
+              </td>
+              <td>TechNova Solutions</td>
+              <td><strong>$3,500</strong></td>
+              <td>2026-12-20</td>
+              <td>4 proposals</td>
+              <td><span class="badge badge-lavender">Open</span></td>
+              <td class="row-actions"><a href="{{ url_for('freelancer_project_details') }}" class="btn btn-primary btn-sm">View</a></td>
+            </tr>
+            <tr class="skill-match" data-service="RAG Chatbot" data-budget="1800">
+              <td>
+                <strong>Legal Document RAG Assistant</strong><br>
+                <span style="font-size:0.8rem; color:var(--text-muted);">Service: RAG Chatbot &bull; <strong style="color:var(--indigo-primary);">Skill Match</strong></span>
+              </td>
+              <td>LexCore Legal</td>
+              <td><strong>$1,800</strong></td>
+              <td>2026-12-15</td>
+              <td>6 proposals</td>
+              <td><span class="badge badge-lavender">Open</span></td>
+              <td class="row-actions"><a href="{{ url_for('freelancer_project_details') }}" class="btn btn-primary btn-sm">View</a></td>
+            </tr>
+            <tr data-service="Computer Vision Pipeline" data-budget="4200">
+              <td>
+                <strong>Automated Defect Detection on Assembly Line</strong><br>
+                <span style="font-size:0.8rem; color:var(--text-muted);">Service: Computer Vision Pipeline</span>
+              </td>
+              <td>Ceylon Robotics Ltd</td>
+              <td><strong>$4,200</strong></td>
+              <td>2027-01-10</td>
+              <td>2 proposals</td>
+              <td><span class="badge badge-lavender">Open</span></td>
+              <td class="row-actions"><a href="{{ url_for('freelancer_project_details') }}" class="btn btn-primary btn-sm">View</a></td>
+            </tr>
+            <tr data-service="Predictive Analytics" data-budget="950">
+              <td>
+                <strong>Retail Demand Forecasting Model</strong><br>
+                <span style="font-size:0.8rem; color:var(--text-muted);">Service: Predictive Analytics</span>
+              </td>
+              <td>FreshMart Retail</td>
+              <td><strong>$950</strong></td>
+              <td>2026-12-12</td>
+              <td>9 proposals</td>
+              <td><span class="badge badge-lavender">Open</span></td>
+              <td class="row-actions"><a href="{{ url_for('freelancer_project_details') }}" class="btn btn-primary btn-sm">View</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+{% endblock %}
+{% block extra_js %}
+  <script>
+function filterBrowse() {
+        const srv = document.getElementById('serviceFilter').value;
+        const bdg = document.getElementById('budgetFilter').value;
+        document.querySelectorAll('#browseTable tbody tr').forEach(tr => {
+          const sMatch = !srv || tr.dataset.service === srv;
+          const val = parseFloat(tr.dataset.budget || 0);
+          let bMatch = true;
+          if (bdg === 'low') bMatch = val < 1000;
+          if (bdg === 'mid') bMatch = val >= 1000 && val <= 3000;
+          if (bdg === 'high') bMatch = val > 3000;
+          tr.style.display = (sMatch && bMatch) ? '' : 'none';
+        });
+      }
+  </script>
+{% endblock %}

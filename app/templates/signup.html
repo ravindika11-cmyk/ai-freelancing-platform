@@ -1,0 +1,138 @@
+{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign up — AI Freelance Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='signup.css') }}">
+</head>
+<body>
+  <div class="split-left">
+    <div style="display:flex; align-items:center; gap:0.65rem; font-weight:800; font-size:1.3rem;">
+      <span class="brand-icon">AI</span>
+      <span>AI Freelance Hub</span>
+    </div>
+    <div>
+      <h2 style="font-size:2rem; font-weight:800; line-height:1.2; margin-bottom:1rem;">Connect with verified AI specialists and enterprise teams.</h2>
+      <p style="color:#94a3b8; font-size:0.95rem;">Post machine learning projects, submit milestone proposals, and record and track payments in one unified hub.</p>
+    </div>
+    <div style="font-size:0.8rem; color:#64748b;">PUSL2019 &mdash; AI Freelance Hub</div>
+  </div>
+
+  <div class="split-right">
+    <div class="signup-container">
+      <h1 style="font-size:1.65rem; font-weight:700; margin-bottom:0.35rem;">Create your account</h1>
+      <p style="color:var(--text-muted); font-size:0.875rem; margin-bottom:1.25rem;">Select your role below to configure your profile.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">{{ message }}</div>{% endfor %}{% endwith %}
+
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" onclick="selectRole('Freelancer', this)">Freelancer</button>
+        <button type="button" class="role-tab" onclick="selectRole('Client', this)">Client</button>
+        <button type="button" class="role-tab" onclick="selectRole('Admin', this)">Admin</button>
+        <button type="button" class="role-tab" onclick="selectRole('Manager', this)">Manager</button>
+      </div>
+
+      <form id="signupForm" method="post">
+        <input type="hidden" id="selectedRole" name="role" value="Freelancer" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>First name <span class="required">*</span></label>
+            <input type="text" name="first_name" required placeholder="e.g., Nimal" />
+          </div>
+          <div class="form-group">
+            <label>Last name <span class="required">*</span></label>
+            <input type="text" name="last_name" required placeholder="e.g., Perera" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Username <span class="required">*</span></label>
+            <input type="text" name="username" required placeholder="nimal_ai" />
+          </div>
+          <div class="form-group">
+            <label>Email <span class="required">*</span></label>
+            <input type="email" name="email" required placeholder="nimal@example.com" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Password <span class="required">*</span></label>
+            <input type="password" name="password" required minlength="8" placeholder="Min 8 characters" />
+          </div>
+          <div class="form-group">
+            <label>Country <span class="required">*</span></label>
+            <select name="country" required>
+              <option value="Sri Lanka">Sri Lanka</option>
+              <option value="United Kingdom">United Kingdom</option>
+              <option value="United States">United States</option>
+              <option value="India">India</option>
+              <option value="Singapore">Singapore</option>
+              <option value="Germany">Germany</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Client-only fields -->
+        <div id="clientFields" style="display:none; background:#f8fafc; padding:1rem; border-radius:10px; border:1px solid var(--border-color); margin-bottom:1.1rem;">
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label>Client Type <span class="required">*</span></label>
+            <div style="display:flex; gap:1.5rem; margin-top:0.35rem;">
+              <label style="font-weight:500; display:flex; align-items:center; gap:0.4rem;">
+                <input type="radio" name="client_type" value="Individual" checked onchange="toggleOrgField(false)" /> Individual
+              </label>
+              <label style="font-weight:500; display:flex; align-items:center; gap:0.4rem;">
+                <input type="radio" name="client_type" value="Organization" onchange="toggleOrgField(true)" /> Organization
+              </label>
+            </div>
+          </div>
+          <div class="form-group" id="orgNameGroup" style="display:none; margin-bottom:0;">
+            <label>Organisation name <span class="required">*</span></label>
+            <input type="text" id="orgNameInput" name="organisation_name" placeholder="e.g., TechNova Solutions Pvt Ltd" />
+          </div>
+        </div>
+
+        <!-- Admin & Manager staff code -->
+        <div id="staffCodeField" style="display:none; background:#fefce8; padding:1rem; border-radius:10px; border:1px solid #fde047; margin-bottom:1.1rem;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Secret staff code <span class="required">*</span></label>
+            <input type="password" id="staffCodeInput" name="staff_code" placeholder="Enter authorised staff registration code" />
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">Required for Admin and Manager accounts.</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:0.75rem;">Create account</button>
+      </form>
+
+      <p style="text-align:center; font-size:0.875rem; color:var(--text-muted); margin-top:1.25rem;">
+        Already have an account? <a href="{{ url_for('login') }}" style="color:var(--indigo-primary); font-weight:600; text-decoration:none;">Log in</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function selectRole(role, btn) {
+      document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('selectedRole').value = role;
+
+      document.getElementById('clientFields').style.display = (role === 'Client') ? 'block' : 'none';
+      const isStaff = (role === 'Admin' || role === 'Manager');
+      document.getElementById('staffCodeField').style.display = isStaff ? 'block' : 'none';
+      document.getElementById('staffCodeInput').required = isStaff;
+    }
+
+    function toggleOrgField(show) {
+      document.getElementById('orgNameGroup').style.display = show ? 'block' : 'none';
+      document.getElementById('orgNameInput').required = show;
+    }
+
+
+  </script>
+</body>
+</html>
