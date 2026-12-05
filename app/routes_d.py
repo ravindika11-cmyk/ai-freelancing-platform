@@ -126,7 +126,8 @@ def complete(assignment_id):
     return redirect(url_for('assignment_tracking',assignment_id=assignment_id))
 
 def admin_payments():
-    return render_template('admin_payments.html',rows=query_all(PAY+' ORDER BY pay.PaymentID DESC'))
+    return render_template('admin_payments.html', rows=query_all(PAY+' ORDER BY pay.PaymentID DESC'))
+
 
 def update_payment(payment_id):
     status=request.form.get('status','')
@@ -137,17 +138,67 @@ def update_payment(payment_id):
     except DatabaseError as e: flash(str(e),'error')
     return redirect(url_for('admin_payments'))
 
+
+def admin_complaints():
+    rows = query_all("""
+        SELECT ComplaintID, RaisedByRole, Description,
+               ComplaintStatus, DateRaised, AssignmentID, StaffID
+        FROM Complaint
+        ORDER BY ComplaintID DESC
+    """)
+    return render_template('admin_complaints.html', rows=rows)
+
+
+def update_complaint(complaint_id):
+    status = request.form.get('status', '')
+    if status not in ('Open', 'Under Review', 'Resolved', 'Closed'):
+        abort(400)
+
+    row = query_one('SELECT ComplaintID FROM Complaint WHERE ComplaintID=?', (complaint_id,))
+    if not row:
+        abort(404)
+
+    try:
+        execute("""
+            UPDATE Complaint
+            SET ComplaintStatus=?,
+                DateResolved=CASE
+                    WHEN ? IN ('Resolved', 'Closed') THEN CAST(GETDATE() AS DATE)
+                    ELSE NULL
+                END
+            WHERE ComplaintID=?
+        """, (status, status, complaint_id))
+        flash('Complaint status updated.', 'success')
+    except DatabaseError as e:
+        flash(str(e), 'error')
+
+    return redirect(url_for('admin_complaints'))
+
+
 def register(app):
     from app.endpoints import PAGES, ACTIONS
-    views={ 'freelancer_assignments':freelancer_assignments, 'freelancer_payments':freelancer_payments,
-        'client_dashboard':client_dashboard,'client_my_projects':client_my_projects,
-        'client_project_proposals':client_project_proposals,'client_payments':client_payments,
-        'assignment_tracking':tracking,'admin_payments':admin_payments }
-    actions={'client_accept_proposal':accept,'client_cancel_project':cancel,
-        'assignment_complete':complete,'admin_update_payment':update_payment}
-    for name,rule,roles,idarg in PAGES:
+    views = {
+        'freelancer_assignments': freelancer_assignments,
+        'freelancer_payments': freelancer_payments,
+        'client_dashboard': client_dashboard,
+        'client_my_projects': client_my_projects,
+        'client_project_proposals': client_project_proposals,
+        'client_payments': client_payments,
+        'assignment_tracking': tracking,
+        'admin_payments': admin_payments,
+        'admin_complaints': admin_complaints,
+    }
+    actions = {
+        'client_accept_proposal': accept,
+        'client_cancel_project': cancel,
+        'assignment_complete': complete,
+        'admin_update_payment': update_payment,
+        'admin_update_complaint': update_complaint,
+    }
+    for name, rule, roles, idarg in PAGES:
         if name in views:
-            add_route(app,name,rule,views[name],roles=roles,idarg=idarg,
-                      methods=('GET','POST') if name=='assignment_tracking' else ('GET',))
-    for name,rule,roles in ACTIONS:
-        if name in actions: add_route(app,name,rule,actions[name],roles=roles,methods=('POST',))
+            add_route(app, name, rule, views[name], roles=roles, idarg=idarg,
+                      methods=('GET', 'POST') if name == 'assignment_tracking' else ('GET',))
+    for name, rule, roles in ACTIONS:
+        if name in actions:
+            add_route(app, name, rule, actions[name], roles=roles, methods=('POST',))
