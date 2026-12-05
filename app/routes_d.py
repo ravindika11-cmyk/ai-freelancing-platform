@@ -46,6 +46,49 @@ def freelancer_assignments():
 def freelancer_payments():
     return render_template('freelancer_payments.html', rows=payments())
 
+
+def complaints():
+    col, uid = scope()
+    rows = query_all("""
+        SELECT a.AssignmentID, p.Title AS ProjectTitle
+        FROM Assignment a
+        JOIN Proposal r ON r.ProposalID = a.ProposalID
+        JOIN Project p ON p.ProjectID = r.ProjectID
+        WHERE """ + col + """ = ?
+        ORDER BY a.AssignmentID DESC
+    """, (uid,))
+
+    if request.method == 'POST':
+        try:
+            assignment_id = int(request.form.get('assignment_id', ''))
+            owned_assignment(assignment_id)
+
+            desc = request.form.get('description', '').strip()
+            if not 1 <= len(desc) <= 1000:
+                raise ValueError('Enter a complaint of 1 to 1000 characters.')
+
+            execute(
+                'DECLARE @id INT; EXEC sp_RaiseComplaint '
+                '@AssignmentID=?, @RaisedByRole=?, '
+                '@Description=?, @NewComplaintID=@id OUTPUT;',
+                (assignment_id, session['role'], desc)
+            )
+            flash('Complaint submitted successfully.', 'success')
+
+        except (DatabaseError, ValueError, InvalidOperation) as e:
+            flash(str(e) or 'Invalid complaint details.', 'error')
+
+        return redirect(url_for(
+            'client_complaints' if session['role'] == 'Client'
+            else 'freelancer_complaints'
+        ))
+
+    template = (
+        'client_complaints.html' if session['role'] == 'Client'
+        else 'freelancer_complaints.html'
+    )
+    return render_template(template, rows=rows)
+
 def client_payments():
     return render_template('client_payments.html', rows=payments())
 
@@ -184,6 +227,8 @@ def register(app):
         'client_my_projects': client_my_projects,
         'client_project_proposals': client_project_proposals,
         'client_payments': client_payments,
+        'client_complaints': complaints,
+        'freelancer_complaints': complaints,
         'assignment_tracking': tracking,
         'admin_payments': admin_payments,
         'admin_complaints': admin_complaints,
@@ -198,7 +243,7 @@ def register(app):
     for name, rule, roles, idarg in PAGES:
         if name in views:
             add_route(app, name, rule, views[name], roles=roles, idarg=idarg,
-                      methods=('GET', 'POST') if name == 'assignment_tracking' else ('GET',))
+                      methods=('GET', 'POST') if name in ('assignment_tracking', 'client_complaints', 'freelancer_complaints') else ('GET',))
     for name, rule, roles in ACTIONS:
         if name in actions:
             add_route(app, name, rule, actions[name], roles=roles, methods=('POST',))

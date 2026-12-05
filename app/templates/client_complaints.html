@@ -1,7 +1,7 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+﻿{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
 {% extends 'base.html' %}
 {% set active_page = 'complaints' %}
-{% block title %}Complaints — AI Freelance Hub{% endblock %}
+{% block title %}Complaints â€” AI Freelance Hub{% endblock %}
 {% block page_title %}Complaints{% endblock %}
 {% block page_subtitle %}Raise a dispute on an assignment or track ongoing resolutions{% endblock %}
 {% block content %}
@@ -45,10 +45,12 @@
         <form method="post">
           <div class="form-group">
             <label>Choose Assignment <span class="required">*</span></label>
-            <select name="assignment_id" id="compAssignSelect">
-              <option value="Customer Churn Prediction Engine">Customer Churn Prediction Engine</option>
-              <option value="Automated Invoice Extractor">Automated Invoice Extractor</option>
-            </select>
+            <select name="assignment_id" id="compAssignSelect" required>
+    <option value="">Choose an assignment</option>
+    {% for row in rows %}
+    <option value="{{ row.AssignmentID }}">{{ row.ProjectTitle }} (Assignment #{{ row.AssignmentID }})</option>
+    {% endfor %}
+</select>
           </div>
           <div class="form-group">
             <label>Describe the problem <span class="required">*</span></label>
