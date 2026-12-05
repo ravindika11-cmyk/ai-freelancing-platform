@@ -1,4 +1,5 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+
+{# Converted to a Flask template with AI assistance (Claude and ChatGPT). Declare in the GenAI declaration. #}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,84 +11,179 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% block extra_head %}{% endblock %}
 </head>
+
 <body data-role="{{ session.get('role', '') }}">
+
   <aside class="sidebar">
+
     <div class="sidebar-brand">
       <span class="brand-icon">AI</span>
       <span>AI Freelance Hub</span>
     </div>
+
     <nav class="sidebar-nav">
+
       {% if session.get('role') == 'Freelancer' %}
+
         <a href="{{ url_for('freelancer_browse_projects') }}" class="nav-item {% if active_page == 'browse' %}active{% endif %}">Browse projects</a>
+
         <a href="{{ url_for('freelancer_my_proposals') }}" class="nav-item {% if active_page == 'proposals' %}active{% endif %}">My proposals</a>
+
         <a href="{{ url_for('freelancer_assignments') }}" class="nav-item {% if active_page == 'assignments' %}active{% endif %}">My assignments</a>
+
         <a href="{{ url_for('freelancer_payments') }}" class="nav-item {% if active_page == 'payments' %}active{% endif %}">Payments</a>
+
         <a href="{{ url_for('freelancer_reviews') }}" class="nav-item {% if active_page == 'reviews' %}active{% endif %}">Reviews</a>
+
         <a href="{{ url_for('freelancer_complaints') }}" class="nav-item {% if active_page == 'complaints' %}active{% endif %}">Complaints</a>
+
         <a href="{{ url_for('freelancer_profile') }}" class="nav-item {% if active_page == 'profile' %}active{% endif %}">My profile</a>
+
+
       {% elif session.get('role') == 'Client' %}
+
         <a href="{{ url_for('client_dashboard') }}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+
         <a href="{{ url_for('client_post_project') }}" class="nav-item {% if active_page == 'post_project' %}active{% endif %}">Post a project</a>
+
         <a href="{{ url_for('client_my_projects') }}" class="nav-item {% if active_page == 'my_projects' %}active{% endif %}">My projects</a>
+
         <a href="{{ url_for('client_payments') }}" class="nav-item {% if active_page == 'payments' %}active{% endif %}">Payments</a>
+
         <a href="{{ url_for('client_reviews') }}" class="nav-item {% if active_page == 'reviews' %}active{% endif %}">Reviews</a>
+
         <a href="{{ url_for('client_complaints') }}" class="nav-item {% if active_page == 'complaints' %}active{% endif %}">Complaints</a>
+
+        <a href="{{ url_for('client_profile') }}" class="nav-item {% if request.endpoint == 'client_profile' %}active{% endif %}">My profile</a>
+
+
       {% elif session.get('role') == 'Admin' %}
+
         <a href="{{ url_for('admin_accounts') }}" class="nav-item {% if active_page == 'accounts' %}active{% endif %}">Accounts</a>
+
         <a href="{{ url_for('admin_categories_skills') }}" class="nav-item {% if active_page == 'categories_skills' %}active{% endif %}">Categories and skills</a>
+
         <a href="{{ url_for('admin_services') }}" class="nav-item {% if active_page == 'services' %}active{% endif %}">Services</a>
+
         <a href="{{ url_for('admin_complaints') }}" class="nav-item {% if active_page == 'complaints' %}active{% endif %}">Complaints</a>
+
         <a href="{{ url_for('admin_payments') }}" class="nav-item {% if active_page == 'payments' %}active{% endif %}">Payments</a>
+
+
       {% elif session.get('role') == 'Manager' %}
+
         <a href="{{ url_for('manager_dashboard') }}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+
         <a href="{{ url_for('manager_reports') }}" class="nav-item {% if active_page == 'reports' %}active{% endif %}">Reports</a>
+
         <a href="{{ url_for('admin_accounts') }}" class="nav-item {% if active_page == 'accounts' %}active{% endif %}">Accounts</a>
+
         <a href="{{ url_for('admin_categories_skills') }}" class="nav-item {% if active_page == 'categories_skills' %}active{% endif %}">Categories and skills</a>
+
         <a href="{{ url_for('admin_services') }}" class="nav-item {% if active_page == 'services' %}active{% endif %}">Services</a>
+
         <a href="{{ url_for('admin_complaints') }}" class="nav-item {% if active_page == 'complaints' %}active{% endif %}">Complaints</a>
+
       {% endif %}
+
     </nav>
+
+
     <div class="sidebar-footer">
+
       {% set profile_url = url_for('client_profile') if session.get('role') == 'Client' else (url_for('freelancer_profile') if session.get('role') == 'Freelancer' else None) %}
-      {% if profile_url %}<a href="{{ profile_url }}" class="user-profile-link" title="View profile">{% else %}<div class="user-profile-link">{% endif %}
-        <div class="user-avatar">{{ session.get('initials', 'U') }}</div>
-        <div class="user-info">
-          <div class="user-name">{{ session.get('full_name', 'User Name') }}</div>
-          <div class="user-role">{{ session.get('role', 'Role') }}</div>
+
+      {% if profile_url %}
+        <a href="{{ profile_url }}" class="user-profile-link" title="View profile">
+      {% else %}
+        <div class="user-profile-link">
+      {% endif %}
+
+        <div class="user-avatar">
+          {{ session.get('initials', 'U') }}
         </div>
-      {% if profile_url %}</a>{% else %}</div>{% endif %}
+
+        <div class="user-info">
+
+          <div class="user-name">
+            {{ session.get('full_name', 'User Name') }}
+          </div>
+
+          <div class="user-role">
+            {{ session.get('role', 'Role') }}
+          </div>
+
+        </div>
+
+      {% if profile_url %}
+        </a>
+      {% else %}
+        </div>
+      {% endif %}
+
     </div>
+
   </aside>
 
+
   <div class="main-wrapper">
+
     <header class="topbar">
+
       <div class="page-header">
+
         <h1>{% block page_title %}Page Title{% endblock %}</h1>
+
         <p>{% block page_subtitle %}Page subtitle{% endblock %}</p>
+
       </div>
+
       <div>
         <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Log out</a>
       </div>
+
     </header>
 
+
     <main class="content-area">
+
       <div id="flash-container">
+
         {% with messages = get_flashed_messages(with_categories=true) %}
+
           {% if messages %}
+
             {% for category, message in messages %}
+
               <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+
                 <span>{{ message }}</span>
-                <button type="button" style="background:none;border:none;cursor:pointer;font-weight:bold;" onclick="this.parentElement.remove()">×</button>
+
+                <button type="button"
+                        aria-label="Dismiss message"
+                        style="background:none;border:none;cursor:pointer;font-weight:bold;"
+                        onclick="this.parentElement.remove()">&times;</button>
+
               </div>
+
             {% endfor %}
+
           {% endif %}
+
         {% endwith %}
+
       </div>
+
       {% block content %}{% endblock %}
+
     </main>
+
   </div>
 
+
   <script src="{{ url_for('static', filename='app.js') }}"></script>
+
   {% block extra_js %}{% endblock %}
+
 </body>
 </html>
