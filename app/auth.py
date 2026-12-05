@@ -46,7 +46,7 @@ def roles_required(*roles):
     return decorator
 
 
-def login_required(view):
+_required(view):
     return roles_required()(view)
 
 
@@ -82,7 +82,7 @@ def home():
     return redirect(url_for("login"))
 
 
-def login():
+(def login):
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
@@ -104,7 +104,7 @@ def login():
 
 def signup():
     if request.method == "POST":
-        f = request.form
+        f = request.fordef loginm
         role = f.get("role", "Freelancer")
         first = f.get("first_name", "").strip()
         last = f.get("last_name", "").strip()

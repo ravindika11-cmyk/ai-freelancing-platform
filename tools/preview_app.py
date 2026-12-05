@@ -19,6 +19,14 @@ app = Flask(__name__,
             static_folder=os.path.join(ROOT, "app", "static"))
 app.secret_key = "preview-only"
 
+@app.template_filter("money")
+def money(value):
+    try:
+        return f"${float(value or 0):,.2f}"
+    except (TypeError, ValueError):
+        return "$0.00"
+
+
 # endpoint, URL rule, role allowed, extra id argument (or None)
 PAGES = [
     ("login", "/login", None, None),
