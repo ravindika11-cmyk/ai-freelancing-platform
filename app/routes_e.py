@@ -1,6 +1,9 @@
-from flask import flash, redirect, render_template, request, session, url_for
+from flask import abort, flash, redirect, render_template, request, session, url_for
+
 from app.db import DatabaseError, query_all, query_one, run
 from app.routing import add_route
+
+VALID_COMPLAINT_STATUSES = ("Open", "Under Review", "Resolved", "Closed")
 
 
 def _client_id():
@@ -24,14 +27,71 @@ def _staff_id():
     return row["StaffID"] if row else None
 
 
+def _client_owns_assignment(assignment_id, client_id, require_completed=False):
+    if not assignment_id or not client_id:
+        return False
+    sql = """
+        SELECT a.AssignmentID, a.AssignmentStatus
+        FROM Assignment a
+        JOIN Proposal pr ON pr.ProposalID = a.ProposalID
+        JOIN Project p ON p.ProjectID = pr.ProjectID
+        WHERE a.AssignmentID = ? AND p.ClientID = ?
+    """
+    row = query_one(sql, (assignment_id, client_id))
+    if not row:
+        return False
+    if require_completed and row.get("AssignmentStatus") != "Completed":
+        return False
+    return True
+
+
+def _freelancer_owns_assignment(assignment_id, freelancer_id, require_completed=False):
+    if not assignment_id or not freelancer_id:
+        return False
+    sql = """
+        SELECT a.AssignmentID, a.AssignmentStatus
+        FROM Assignment a
+        JOIN Proposal pr ON pr.ProposalID = a.ProposalID
+        JOIN Project p ON p.ProjectID = pr.ProjectID
+        WHERE a.AssignmentID = ? AND pr.FreelancerID = ?
+    """
+    row = query_one(sql, (assignment_id, freelancer_id))
+    if not row:
+        return False
+    if require_completed and row.get("AssignmentStatus") != "Completed":
+        return False
+    return True
+
+
+def _already_reviewed(assignment_id, reviewer_role):
+    row = query_one(
+        "SELECT 1 AS ExistsFlag FROM Review WHERE AssignmentID = ? AND ReviewerRole = ?",
+        (assignment_id, reviewer_role),
+    )
+    return bool(row)
+
+
 def client_reviews(**kwargs):
     cid = _client_id()
+    if not cid:
+        abort(403)
+
     if request.method == "POST":
         assignment_id = request.form.get("assignment_id", type=int)
         rating = request.form.get("rating", type=int)
-        comment = request.form.get("comment", "").strip() or None
-        if not assignment_id or not rating:
-            flash("Please select a completed assignment and a star rating.", "error")
+        raw_comment = request.form.get("comment", "")
+        comment = raw_comment.strip() or None
+
+        if not assignment_id:
+            flash("Please select a completed assignment.", "error")
+        elif not _client_owns_assignment(assignment_id, cid, require_completed=False):
+            abort(403)
+        elif not rating or rating < 1 or rating > 5:
+            flash("Rating must be between 1 and 5.", "error")
+        elif comment and len(comment) > 1000:
+            flash("Comment must be 1000 characters or fewer.", "error")
+        elif _already_reviewed(assignment_id, "Client"):
+            flash("You have already submitted a review for this assignment.", "error")
         else:
             try:
                 run(
@@ -102,12 +162,25 @@ def client_reviews(**kwargs):
 
 def freelancer_reviews(**kwargs):
     fid = _freelancer_id()
+    if not fid:
+        abort(403)
+
     if request.method == "POST":
         assignment_id = request.form.get("assignment_id", type=int)
         rating = request.form.get("rating", type=int)
-        comment = request.form.get("comment", "").strip() or None
-        if not assignment_id or not rating:
-            flash("Please select a completed assignment and a star rating.", "error")
+        raw_comment = request.form.get("comment", "")
+        comment = raw_comment.strip() or None
+
+        if not assignment_id:
+            flash("Please select a completed assignment.", "error")
+        elif not _freelancer_owns_assignment(assignment_id, fid, require_completed=False):
+            abort(403)
+        elif not rating or rating < 1 or rating > 5:
+            flash("Rating must be between 1 and 5.", "error")
+        elif comment and len(comment) > 1000:
+            flash("Comment must be 1000 characters or fewer.", "error")
+        elif _already_reviewed(assignment_id, "Freelancer"):
+            flash("You have already submitted a review for this assignment.", "error")
         else:
             try:
                 run(
@@ -173,11 +246,19 @@ def freelancer_reviews(**kwargs):
 
 def client_complaints(**kwargs):
     cid = _client_id()
+    if not cid:
+        abort(403)
+
     if request.method == "POST":
         assignment_id = request.form.get("assignment_id", type=int)
         description = request.form.get("description", "").strip()
-        if not assignment_id or not description:
-            flash("Please select an assignment and enter a description.", "error")
+
+        if not assignment_id:
+            flash("Please select an assignment.", "error")
+        elif not _client_owns_assignment(assignment_id, cid):
+            abort(403)
+        elif not description or len(description) > 1000:
+            flash("Description must be between 1 and 1000 characters.", "error")
         else:
             try:
                 row = query_one(
@@ -228,11 +309,19 @@ def client_complaints(**kwargs):
 
 def freelancer_complaints(**kwargs):
     fid = _freelancer_id()
+    if not fid:
+        abort(403)
+
     if request.method == "POST":
         assignment_id = request.form.get("assignment_id", type=int)
         description = request.form.get("description", "").strip()
-        if not assignment_id or not description:
-            flash("Please select an assignment and enter a description.", "error")
+
+        if not assignment_id:
+            flash("Please select an assignment.", "error")
+        elif not _freelancer_owns_assignment(assignment_id, fid):
+            abort(403)
+        elif not description or len(description) > 1000:
+            flash("Description must be between 1 and 1000 characters.", "error")
         else:
             try:
                 row = query_one(
@@ -282,11 +371,15 @@ def freelancer_complaints(**kwargs):
 
 
 def admin_complaints(**kwargs):
-    sid = _staff_id()
     if request.method == "POST":
+        if session.get("role") != "Admin":
+            abort(403)
+        sid = _staff_id()
+        if not sid:
+            abort(403)
         complaint_id = request.form.get("complaint_id", type=int)
         status = request.form.get("status", "").strip()
-        if not complaint_id or status not in ("Open", "Under Review", "Resolved", "Closed"):
+        if not complaint_id or status not in VALID_COMPLAINT_STATUSES:
             flash("Invalid complaint ID or status.", "error")
         else:
             try:
@@ -336,10 +429,18 @@ def manager_reports(**kwargs):
     )
 
 
-def register_module_e(app):
+def register(app):
     add_route(app, "client_reviews", "/client/reviews", client_reviews, roles="Client", methods=("GET", "POST"))
     add_route(app, "freelancer_reviews", "/freelancer/reviews", freelancer_reviews, roles="Freelancer", methods=("GET", "POST"))
     add_route(app, "client_complaints", "/client/complaints", client_complaints, roles="Client", methods=("GET", "POST"))
     add_route(app, "freelancer_complaints", "/freelancer/complaints", freelancer_complaints, roles="Freelancer", methods=("GET", "POST"))
-    add_route(app, "admin_complaints", "/admin/complaints", admin_complaints, roles="Admin,Manager", methods=("GET", "POST"))
+    add_route(
+        app,
+        "admin_complaints",
+        "/admin/complaints",
+        admin_complaints,
+        roles="Admin,Manager",
+        post_roles="Admin",
+        methods=("GET", "POST"),
+    )
     add_route(app, "manager_reports", "/manager/reports", manager_reports, roles="Manager,Admin", methods=("GET",))
