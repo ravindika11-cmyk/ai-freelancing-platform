@@ -1,95 +1,237 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+
+{# Converted to a Flask template with AI assistance (Claude). Integration fixes assisted by ChatGPT. Declare in the GenAI declaration. #}
 {% extends 'base.html' %}
 {% set active_page = 'dashboard' %}
 {% block title %}Client Dashboard — AI Freelance Hub{% endblock %}
 {% block page_title %}Client Dashboard{% endblock %}
 {% block page_subtitle %}Overview of your AI projects, pending proposals, and spending{% endblock %}
+
 {% block content %}
-      
-    <div style="display:flex; gap:0.75rem; margin-bottom:1.5rem; flex-wrap:wrap;">
-      <a href="{{ url_for('client_post_project') }}" class="btn btn-primary">+ Post a project</a>
-      <a href="{{ url_for('client_project_proposals') }}" class="btn btn-secondary">View proposals</a>
+
+<div style="display:flex; gap:0.75rem; margin-bottom:1.5rem; flex-wrap:wrap;">
+  <a href="{{ url_for('client_post_project') }}"
+     class="btn btn-primary">+ Post a project</a>
+
+  <a href="{{ url_for('client_my_projects') }}"
+     class="btn btn-secondary">View proposals</a>
+</div>
+
+<div class="stats-grid">
+
+  <div class="stat-card">
+    <div class="stat-label">Projects Posted</div>
+    <div class="stat-value">{{ count }}</div>
+    <div class="stat-sub">
+      {{ rows | selectattr('ProjectStatus', 'equalto', 'Open') | list | length }} Open,
+      {{ rows | selectattr('ProjectStatus', 'in', ['Assigned', 'In Progress']) | list | length }} Active,
+      {{ rows | selectattr('ProjectStatus', 'equalto', 'Completed') | list | length }} Completed
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Proposals Waiting</div>
+    <div class="stat-value" style="color:var(--indigo-primary);">
+      {{ pending }}
+    </div>
+    <div class="stat-sub">Across open projects</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Total Paid</div>
+    <div class="stat-value" style="color:#166534;">
+      {{ paid | money }}
+    </div>
+    <div class="stat-sub">Recorded paid payments</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Outstanding</div>
+    <div class="stat-value" style="color:#92400e;">
+      {{ outstanding | money }}
+    </div>
+    <div class="stat-sub">Due on active assignments</div>
+  </div>
+
+</div>
+
+<div style="display:grid; grid-template-columns:1.3fr 1fr; gap:1.5rem;">
+
+  <div class="card">
+
+    <div class="card-header">
+      <h2 class="card-title">Recent Projects</h2>
+
+      <a href="{{ url_for('client_my_projects') }}"
+         style="font-size:0.85rem; color:var(--indigo-primary); text-decoration:none; font-weight:600;">
+        All projects &rarr;
+      </a>
     </div>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Projects Posted</div>
-        <div class="stat-value">5</div>
-        <div class="stat-sub">2 Open, 1 In Progress, 2 Completed</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Proposals Waiting</div>
-        <div class="stat-value" style="color:var(--indigo-primary);">7</div>
-        <div class="stat-sub">Across open projects</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Total Paid</div>
-        <div class="stat-value" style="color:#166534;">$6,800.00</div>
-        <div class="stat-sub">Verified payments</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Outstanding</div>
-        <div class="stat-value" style="color:#92400e;">$1,200.00</div>
-        <div class="stat-sub">Due on active milestone</div>
-      </div>
+    <div class="table-responsive">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Budget</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          {% for row in rows[:5] %}
+
+          <tr>
+
+            <td>
+
+              <a href="{{ url_for('client_project_proposals', project_id=row.ProjectID) }}"
+                 style="font-weight:600; color:var(--indigo-primary); text-decoration:none;">
+                {{ row.Title }}
+              </a>
+
+            </td>
+
+            <td>{{ row.Budget | money }}</td>
+
+            <td>
+
+              {% if row.ProjectStatus == 'Open' %}
+
+                <span class="badge badge-lavender">Open</span>
+
+              {% elif row.ProjectStatus in ['Assigned', 'In Progress'] %}
+
+                <span class="badge badge-amber">
+                  {{ row.ProjectStatus }}
+                </span>
+
+              {% elif row.ProjectStatus == 'Completed' %}
+
+                <span class="badge badge-green">Completed</span>
+
+              {% elif row.ProjectStatus == 'Cancelled' %}
+
+                <span class="badge"
+                      style="background:#f1f5f9;color:#475569;">
+                  Cancelled
+                </span>
+
+              {% else %}
+
+                <span class="badge">{{ row.ProjectStatus }}</span>
+
+              {% endif %}
+
+            </td>
+
+            <td>
+
+              {% if row.ProjectStatus == 'Open' %}
+
+                <a href="{{ url_for('client_project_proposals', project_id=row.ProjectID) }}"
+                   class="btn btn-primary btn-sm">
+                  Proposals ({{ row.PendingCount }})
+                </a>
+
+              {% elif row.AssignmentID %}
+
+                <a href="{{ url_for('assignment_tracking', assignment_id=row.AssignmentID) }}"
+                   class="btn btn-secondary btn-sm">
+                  Tracking
+                </a>
+
+              {% else %}
+
+                <a href="{{ url_for('client_project_proposals', project_id=row.ProjectID) }}"
+                   class="btn btn-secondary btn-sm">
+                  View
+                </a>
+
+              {% endif %}
+
+            </td>
+
+          </tr>
+
+          {% else %}
+
+          <tr>
+            <td colspan="4" style="text-align:center;">
+              No projects found.
+            </td>
+          </tr>
+
+          {% endfor %}
+
+        </tbody>
+
+      </table>
+
     </div>
 
-    <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:1.5rem;">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Recent Projects</h2>
-          <a href="{{ url_for('client_my_projects') }}" style="font-size:0.85rem; color:var(--indigo-primary); text-decoration:none; font-weight:600;">All projects &rarr;</a>
+  </div>
+
+  <div class="card">
+
+    <div class="card-header">
+      <h2 class="card-title">Latest Proposals</h2>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:0.85rem;">
+
+      {% for proposal in latest_proposals %}
+
+      <div style="border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
+
+        <div style="display:flex; justify-content:space-between;">
+
+          <strong>{{ proposal.FreelancerName }}</strong>
+
+          <span style="font-weight:700; color:var(--indigo-primary);">
+            {{ proposal.ProposedAmount | money }}
+          </span>
+
         </div>
-        <div class="table-responsive">
-          <table>
-            <thead><tr><th>Project</th><th>Budget</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>
-              <tr>
-                <td><a href="{{ url_for('assignment_tracking') }}" style="font-weight:600; color:var(--indigo-primary); text-decoration:none;">Customer Churn Prediction Engine</a></td>
-                <td>$2,400</td>
-                <td><span class="badge badge-amber">In Progress</span></td>
-                <td><a href="{{ url_for('assignment_tracking') }}" class="btn btn-secondary btn-sm">Tracking</a></td>
-              </tr>
-              <tr>
-                <td><a href="{{ url_for('client_project_proposals') }}" style="font-weight:600; color:var(--indigo-primary); text-decoration:none;">Enterprise Support LLM Fine-Tuning</a></td>
-                <td>$3,500</td>
-                <td><span class="badge badge-lavender">Open</span></td>
-                <td><a href="{{ url_for('client_project_proposals') }}" class="btn btn-primary btn-sm">Proposals (4)</a></td>
-              </tr>
-              <tr>
-                <td><a href="{{ url_for('assignment_tracking') }}" style="font-weight:600; color:var(--indigo-primary); text-decoration:none;">Automated Invoice Extractor</a></td>
-                <td>$2,100</td>
-                <td><span class="badge badge-green">Completed</span></td>
-                <td><a href="{{ url_for('assignment_tracking') }}" class="btn btn-secondary btn-sm">Tracking</a></td>
-              </tr>
-            </tbody>
-          </table>
+
+        <div style="font-size:0.8rem; color:var(--text-muted);">
+
+          <a href="{{ url_for('client_project_proposals', project_id=proposal.ProjectID) }}"
+             style="color:inherit; text-decoration:none;">
+            {{ proposal.ProjectTitle }}
+          </a>
+
+          &bull; {{ proposal.EstimatedDays }} days
+
         </div>
+
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Latest Proposals</h2>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:0.85rem;">
-          <div style="border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
-            <div style="display:flex; justify-content:space-between;">
-              <strong>Nimal Perera</strong>
-              <span style="font-weight:700; color:var(--indigo-primary);">$3,200</span>
-            </div>
-            <div style="font-size:0.8rem; color:var(--text-muted);">Enterprise Support LLM Fine-Tuning &bull; 14 days</div>
-          </div>
-          <div style="border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
-            <div style="display:flex; justify-content:space-between;">
-              <strong>Kavindi Silva</strong>
-              <span style="font-weight:700; color:var(--indigo-primary);">$3,450</span>
-            </div>
-            <div style="font-size:0.8rem; color:var(--text-muted);">Enterprise Support LLM Fine-Tuning &bull; 12 days</div>
-          </div>
-          <div>
-            <a href="{{ url_for('client_project_proposals') }}" class="btn btn-secondary btn-sm" style="width:100%;">Review all proposals</a>
-          </div>
-        </div>
+      {% else %}
+
+      <div style="color:var(--text-muted); text-align:center; padding:1rem;">
+        No pending proposals found.
       </div>
+
+      {% endfor %}
+
+      <div>
+
+        <a href="{{ url_for('client_my_projects') }}"
+           class="btn btn-secondary btn-sm"
+           style="width:100%;">
+          Review all proposals
+        </a>
+
+      </div>
+
     </div>
+
+  </div>
+
+</div>
+
 {% endblock %}
