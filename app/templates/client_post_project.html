@@ -5,7 +5,7 @@
 {% block page_title %}Post a project{% endblock %}
 {% block page_subtitle %}Define project requirements and view matching AI freelancers in real time{% endblock %}
 {% block content %}
-      
+
     <div style="display:grid; grid-template-columns: 1.6fr 1fr; gap:1.5rem;">
       <div class="card">
         <form method="post">
@@ -17,10 +17,18 @@
             <div class="form-group">
               <label>AI Service <span class="required">*</span></label>
               <select name="service_id" required>
-                <option value="Custom LLM Fine-Tuning">Custom LLM Fine-Tuning</option>
-                <option value="RAG Chatbot">RAG Chatbot</option>
-                <option value="Computer Vision Pipeline">Computer Vision Pipeline</option>
-                <option value="Predictive Analytics">Predictive Analytics</option>
+                <option value="1">Custom ML Model Development</option>
+                <option value="2">Neural Network Training</option>
+                <option value="3">Chatbot Development</option>
+                <option value="4">Sentiment Analysis Solution</option>
+                <option value="5">Image Classification System</option>
+                <option value="6">Object Detection Pipeline</option>
+                <option value="7">Generative AI Content Tool</option>
+                <option value="8">LLM Fine-Tuning Service</option>
+                <option value="9">Business Dashboard and Analytics</option>
+                <option value="10">Speech-to-Text Integration</option>
+                <option value="11">ML Model Deployment and Monitoring</option>
+                <option value="12">AI Ethics Audit</option>
               </select>
             </div>
             <div class="form-group">
@@ -41,11 +49,20 @@
             <label style="margin-bottom:0.65rem;">Required Skills</label>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
               <select id="reqSkillSelect" style="flex:1; min-width:160px;">
-                <option value="PyTorch">PyTorch</option>
-                <option value="LLM Fine-Tuning">LLM Fine-Tuning</option>
-                <option value="LangChain">LangChain</option>
-                <option value="OpenCV">OpenCV</option>
-                <option value="Python">Python</option>
+                <option value="1">Supervised Learning</option>
+                <option value="2">Feature Engineering</option>
+                <option value="3">Convolutional Neural Networks</option>
+                <option value="4">Transformer Models</option>
+                <option value="5">Text Classification</option>
+                <option value="6">Named Entity Recognition</option>
+                <option value="7">Image Segmentation</option>
+                <option value="8">Object Detection</option>
+                <option value="9">Prompt Engineering</option>
+                <option value="10">LLM Fine-Tuning</option>
+                <option value="11">Data Visualization</option>
+                <option value="12">Predictive Analytics</option>
+                <option value="13">Speech Recognition</option>
+                <option value="14">Model Deployment</option>
               </select>
               <select id="reqLevelSelect" style="width:150px;">
                 <option value="Beginner">Beginner</option>
