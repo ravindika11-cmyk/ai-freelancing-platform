@@ -258,8 +258,28 @@ def complete(assignment_id):
     return redirect(url_for('assignment_tracking',assignment_id=assignment_id))
 
 def admin_payments():
-    return render_template('admin_payments.html', rows=query_all(PAY+' ORDER BY pay.PaymentID DESC'))
+    rows = query_all("""
+        SELECT
+            pay.*,
+            p.Title AS ProjectTitle,
+            s.ClientName,
+            s.FreelancerName
+        FROM Payment pay
+        JOIN Assignment a
+            ON a.AssignmentID = pay.AssignmentID
+        JOIN Proposal r
+            ON r.ProposalID = a.ProposalID
+        JOIN Project p
+            ON p.ProjectID = r.ProjectID
+        JOIN vw_AssignmentPaymentSummary s
+            ON s.AssignmentID = a.AssignmentID
+        ORDER BY pay.PaymentID DESC
+    """)
 
+    return render_template(
+        'admin_payments.html',
+        rows=rows
+    )
 
 def update_payment(payment_id):
     status=request.form.get('status','')
