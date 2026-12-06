@@ -1,43 +1,193 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+
+{# Flask template created with Claude and updated with ChatGPT assistance. Declare in the GenAI declaration. #}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Log in — AI Freelance Hub</title>
+  <title>Log in - AI Freelance Hub</title>
+
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
 </head>
+
 <body>
-  <div class="auth-card">
+
+  <div class="login-background" aria-hidden="true">
+
+    <svg class="wave-top" viewBox="0 0 600 450">
+      <defs>
+        <linearGradient id="topGradient" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#a78bfa"/>
+          <stop offset="100%" stop-color="#7c3aed"/>
+        </linearGradient>
+      </defs>
+
+      <path d="M0 0 H600 C450 130 350 120 240 230 C130 340 60 340 0 450 Z"
+            fill="#c4b5fd" opacity="0.35"/>
+
+      <path d="M0 0 H500 C380 100 290 160 180 170 C90 180 40 220 0 270 Z"
+            fill="url(#topGradient)" opacity="0.8"/>
+
+      <path d="M0 195 C160 155 190 90 290 0"
+            fill="none" stroke="white" stroke-width="2" opacity="0.55"/>
+
+      <path d="M0 245 C130 100 280 210 500 0"
+            fill="none" stroke="white" stroke-width="2" opacity="0.4"/>
+    </svg>
+
+    <svg class="wave-bottom" viewBox="0 0 650 450">
+      <defs>
+        <linearGradient id="bottomGradient" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#c4b5fd"/>
+          <stop offset="100%" stop-color="#7c3aed"/>
+        </linearGradient>
+      </defs>
+
+      <path d="M0 450 C180 260 380 360 470 170 C530 65 600 30 650 0 V450 Z"
+            fill="#a78bfa" opacity="0.45"/>
+
+      <path d="M80 450 C290 320 440 400 650 160 V450 Z"
+            fill="url(#bottomGradient)" opacity="0.85"/>
+
+      <path d="M0 450 C300 120 440 370 650 140"
+            fill="none" stroke="white" stroke-width="2" opacity="0.45"/>
+    </svg>
+
+  </div>
+
+  <main class="auth-card">
+
     <div class="auth-logo">
-      <span class="brand-icon" style="color:#fff;">AI</span>
+      <span class="brand-icon">AI</span>
       <span>AI Freelance Hub</span>
     </div>
-    <h1 style="font-size:1.5rem; font-weight:700; margin-bottom:0.35rem;">Welcome back</h1>
-    <p style="color:var(--text-muted); font-size:0.875rem; margin-bottom:1.5rem;">Sign in to access your AI marketplace workspace.</p>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">{{ message }}</div>{% endfor %}{% endwith %}
+    <h1>Welcome back</h1>
 
-    <div class="alert alert-info" style="font-size:0.8rem; margin-bottom:1.25rem;">
-      <span><strong>Demo accounts note:</strong> All demo accounts use the password <code>Demo@1234</code>.</span>
-    </div>
+    <p class="auth-subtitle">
+      Sign in to access your AI marketplace workspace.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endwith %}
 
     <form id="loginForm" method="post">
+
       <div class="form-group">
-        <label for="username">Username <span class="required">*</span></label>
-        <input type="text" id="username" name="username" placeholder="e.g., nimal_ai, technova, admin1, manager1" required />
+        <label for="username">
+          Username <span class="required">*</span>
+        </label>
+
+        <div class="input-wrapper">
+
+          <svg class="input-icon" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor"
+               stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="7" r="4"/>
+            <path d="M4 21v-2a8 8 0 0 1 16 0v2z"/>
+          </svg>
+
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter your username"
+            autocomplete="username"
+            required
+          />
+
+        </div>
       </div>
+
       <div class="form-group">
-        <label for="password">Password <span class="required">*</span></label>
-        <input type="password" id="password" name="password" required autocomplete="current-password" />
+
+        <label for="password">
+          Password <span class="required">*</span>
+        </label>
+
+        <div class="input-wrapper">
+
+          <svg class="input-icon" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor"
+               stroke-width="1.8" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="2"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+            <path d="M12 14v3"/>
+          </svg>
+
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+
+          <button
+            type="button"
+            class="password-toggle"
+            id="togglePassword"
+            aria-label="Show password"
+            aria-pressed="false"
+          >
+
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8"
+                 aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path id="eyeSlash" d="M3 3l18 18" style="display:none"/>
+            </svg>
+
+          </button>
+
+        </div>
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%; padding:0.7rem;">Log in</button>
+
+      <button type="submit" class="btn btn-primary">
+        Log in
+      </button>
+
     </form>
 
-    <p style="text-align:center; font-size:0.875rem; color:var(--text-muted); margin-top:1.5rem;">
-      Don't have an account? <a href="{{ url_for('signup') }}" style="color:var(--indigo-primary); font-weight:600; text-decoration:none;">Sign up</a>
+    <div class="auth-divider">
+      <span>or</span>
+    </div>
+
+    <p class="signup-link">
+      Don't have an account?
+      <a href="{{ url_for('signup') }}">Sign up</a>
     </p>
-  </div>
+
+  </main>
+
+  <script>
+    const password = document.getElementById('password');
+    const toggle = document.getElementById('togglePassword');
+    const eyeSlash = document.getElementById('eyeSlash');
+
+    toggle.addEventListener('click', function () {
+      const showPassword = password.type === 'password';
+
+      password.type = showPassword ? 'text' : 'password';
+
+      toggle.setAttribute(
+        'aria-label',
+        showPassword ? 'Hide password' : 'Show password'
+      );
+
+      toggle.setAttribute('aria-pressed', String(showPassword));
+
+      eyeSlash.style.display = showPassword ? 'block' : 'none';
+    });
+  </script>
+
 </body>
 </html>

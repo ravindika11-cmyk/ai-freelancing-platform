@@ -1,9 +1,150 @@
 {% extends 'base.html' %}
 {% set active_page = 'proposals' %}
+
+{% block title %}My proposals — AI Freelance Hub{% endblock %}
+
 {% block page_title %}My proposals{% endblock %}
-{% block page_subtitle %}Track your submitted proposals{% endblock %}
+
+{% block page_subtitle %}
+Track and manage your submitted proposals
+{% endblock %}
+
 {% block content %}
-<div class="card table-responsive"><table><thead><tr><th>Project</th><th>Amount</th><th>Days</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead><tbody>
-{% for p in rows %}<tr><td><a href="{{ url_for('freelancer_project_details', project_id=p.ProjectID) }}">{{ p.Title }}</a></td><td>{{ p.ProposedAmount|money }}</td><td>{{ p.EstimatedDays }}</td><td>{{ p.SubmittedDate|date }}</td><td>{{ p.ProposalStatus }}</td><td>{% if p.ProposalStatus == 'Pending' %}<form method="post" action="{{ url_for('freelancer_withdraw_proposal', proposal_id=p.ProposalID) }}" onsubmit="return confirm('Withdraw this proposal?')"><button class="btn btn-secondary">Withdraw</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="6">No proposals yet.</td></tr>{% endfor %}
-</tbody></table></div>
+
+<div class="card">
+
+  <div class="card-header">
+    <h2 class="card-title">Submitted Proposals</h2>
+
+    <span style="font-size:0.85rem;
+                 color:var(--text-muted);">
+      {{ rows|length }} proposals
+    </span>
+  </div>
+
+  <div class="table-responsive">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Bid Amount</th>
+          <th>Estimated Days</th>
+          <th>Submitted Date</th>
+          <th>Status</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% for p in rows %}
+
+        <tr>
+
+          <td>
+            <a href="{{ url_for('freelancer_project_details', project_id=p.ProjectID) }}"
+               style="font-weight:600;
+                      color:var(--indigo-primary);
+                      text-decoration:none;">
+              {{ p.Title }}
+            </a>
+          </td>
+
+          <td>
+            <strong>{{ p.ProposedAmount|money }}</strong>
+          </td>
+
+          <td>{{ p.EstimatedDays }} days</td>
+
+          <td>{{ p.SubmittedDate|date }}</td>
+
+          <td>
+
+            {% if p.ProposalStatus == 'Pending' %}
+
+              <span class="badge badge-amber">
+                Pending
+              </span>
+
+            {% elif p.ProposalStatus == 'Accepted' %}
+
+              <span class="badge badge-green">
+                Accepted
+              </span>
+
+            {% elif p.ProposalStatus == 'Rejected' %}
+
+              <span class="badge badge-red">
+                Rejected
+              </span>
+
+            {% elif p.ProposalStatus == 'Withdrawn' %}
+
+              <span class="badge badge-grey">
+                Withdrawn
+              </span>
+
+            {% else %}
+
+              <span class="badge badge-grey">
+                {{ p.ProposalStatus }}
+              </span>
+
+            {% endif %}
+
+          </td>
+
+          <td class="row-actions"
+              style="text-align:right;">
+
+            {% if p.ProposalStatus == 'Pending' %}
+
+              <form method="post"
+                    action="{{ url_for('freelancer_withdraw_proposal', proposal_id=p.ProposalID) }}"
+                    onsubmit="return confirm('Are you sure you want to withdraw this proposal?')"
+                    style="display:inline-block;">
+
+                <button type="submit"
+                        class="btn btn-outline-danger btn-sm">
+                  Withdraw
+                </button>
+
+              </form>
+
+            {% else %}
+
+              <span style="color:var(--text-muted);
+                    font-size:0.8rem;">
+                    No action required
+              </span>
+
+            {% endif %}
+
+          </td>
+
+        </tr>
+
+        {% else %}
+
+        <tr>
+          <td colspan="6"
+              style="text-align:center;
+                     padding:2rem;
+                     color:var(--text-muted);">
+            No proposals submitted yet.
+          </td>
+        </tr>
+
+        {% endfor %}
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
+
 {% endblock %}
