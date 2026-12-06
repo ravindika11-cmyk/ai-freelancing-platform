@@ -1,34 +1,579 @@
+{# UI integration with AI assistance (Claude and ChatGPT). Declare in the GenAI declaration. #}
 {% extends 'base.html' %}
 {% set active_page = 'categories_skills' %}
-{% block title %}Categories and skills{% endblock %}
-{% block page_title %}Categories and skills{% endblock %}
+{% set is_admin = session.get('role') == 'Admin' %}
+
+{% block title %}Categories and Skills — AI Freelance Hub{% endblock %}
+{% block page_title %}Categories and Skills{% endblock %}
+{% block page_subtitle %}Organize AI domains and manage technical skill taxonomies{% endblock %}
+
 {% block content %}
-<div class="card"><h2 class="card-title">Categories</h2>
-<div class="table-responsive"><table><thead><tr><th>Name</th><th>Description</th></tr></thead><tbody>
-{% for r in categories %}<tr><td>{{ r.CategoryName }}</td><td>{{ r.Description or "" }}</td></tr>{% else %}<tr><td colspan="2">No records</td></tr>{% endfor %}
-</tbody></table></div>
+
+<style>
+  .catalogue-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .catalogue-layout.read-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalogue-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .catalogue-description {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1100px) {
+    .catalogue-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">AI Categories</div>
+    <div class="stat-value">{{ categories | length }}</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Technical Skills</div>
+    <div class="stat-value">{{ skills | length }}</div>
+  </div>
 </div>
-{% if session.get("role") == "Admin" %}<div class="card"><h2 class="card-title">Add or edit category</h2>
-<p>For edits, select the existing record and enter all replacement values.</p><form method="post">
-<input type="hidden" name="kind" value="category">
-<label>Record to edit (leave blank to add)</label><select name="record_id"><option value="">New record</option>{% for r in categories %}<option value="{{ r.CategoryID }}">{{ r.CategoryName }}</option>{% endfor %}</select>
-<label>Category Name</label><input name="category_name" maxlength="60" required />
-<label>Description</label><textarea name="description" maxlength="300"></textarea>
-<button class="btn btn-primary" type="submit">Save</button></form>
+
+<div class="tabs" id="catalogueTabs">
+
+  <button type="button"
+          id="skillsTab"
+          class="tab-btn active"
+          onclick="switchCatTab('skillsPane', this)">
+    Skills
+  </button>
+
+  <button type="button"
+          id="categoriesTab"
+          class="tab-btn"
+          onclick="switchCatTab('categoriesPane', this)">
+    Categories
+  </button>
+
+  <a href="{{ url_for('admin_services') }}"
+     class="tab-btn"
+     style="text-decoration:none;">
+    Services &rarr;
+  </a>
+
 </div>
-{% endif %}<div class="card"><h2 class="card-title">Skills</h2>
-<div class="table-responsive"><table><thead><tr><th>Name</th><th>Category</th><th>Description</th><th>Freelancers</th></tr></thead><tbody>
-{% for r in skills %}<tr><td>{{ r.SkillName }}</td><td>{{ r.CategoryName }}</td><td>{{ r.Description or "" }}</td><td>{{ r.FreelancerCount }}</td></tr>{% else %}<tr><td colspan="4">No records</td></tr>{% endfor %}
-</tbody></table></div>
+
+<div id="skillsPane">
+
+  <div class="catalogue-layout {% if not is_admin %}read-only{% endif %}">
+
+    <div class="card">
+
+      <div class="catalogue-heading">
+        <h3 class="card-title">Technical Skills</h3>
+
+        <span class="badge badge-lavender">
+          {{ skills | length }} Skills
+        </span>
+      </div>
+
+      <div class="table-toolbar">
+        <input type="text"
+               id="skillTaxSearch"
+               placeholder="Search skills..."
+               style="width:240px; max-width:100%;"
+               onkeyup="filterTable('skillTaxSearch', 'skillTaxTable')" />
+      </div>
+
+      <div class="table-responsive">
+
+        <table id="skillTaxTable">
+
+          <thead>
+            <tr>
+              <th>Skill</th>
+              <th>Category</th>
+              <th>Freelancers</th>
+
+              {% if is_admin %}
+              <th style="text-align:right;">Action</th>
+              {% endif %}
+            </tr>
+          </thead>
+
+          <tbody>
+
+            {% for r in skills %}
+
+            <tr>
+              <td>
+                <strong>{{ r.SkillName }}</strong>
+
+                {% if r.Description %}
+                <div class="catalogue-description"
+                     style="margin-top:0.35rem;">
+                  {{ r.Description }}
+                </div>
+                {% endif %}
+              </td>
+
+              <td>
+                <span class="badge badge-lavender">
+                  {{ r.CategoryName }}
+                </span>
+              </td>
+
+              <td>{{ r.FreelancerCount }}</td>
+
+              {% if is_admin %}
+              <td class="row-actions">
+
+                <button type="button"
+                        class="btn btn-secondary btn-sm"
+                        data-id="{{ r.SkillID }}"
+                        data-name="{{ r.SkillName }}"
+                        data-description="{{ r.Description or '' }}"
+                        data-category="{{ r.CategoryID }}"
+                        onclick="editSkill(this)">
+                  Edit
+                </button>
+
+              </td>
+              {% endif %}
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+              <td colspan="{{ 4 if is_admin else 3 }}"
+                  style="text-align:center; padding:2rem;">
+                No skills available.
+              </td>
+            </tr>
+
+            {% endfor %}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+    {% if is_admin %}
+
+    <div class="card" id="skillFormCard">
+
+      <h3 class="card-title"
+          id="skillFormTitle"
+          style="margin-bottom:0.5rem;">
+        Add a Skill
+      </h3>
+
+      <p class="catalogue-description"
+         style="margin-bottom:1.25rem;">
+        Create a technical skill or select an existing skill to update its details.
+      </p>
+
+      <form method="post"
+            id="skillForm"
+            action="{{ url_for('admin_categories_skills') }}">
+
+        <input type="hidden" name="kind" value="skill" />
+
+        <input type="hidden"
+               name="record_id"
+               id="skillRecordId"
+               value="" />
+
+        <div class="form-group">
+
+          <label for="newSkillName">
+            Skill Name <span class="required">*</span>
+          </label>
+
+          <input type="text"
+                 name="skill_name"
+                 id="newSkillName"
+                 maxlength="80"
+                 placeholder="e.g., Machine Learning"
+                 required />
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="newSkillCat">
+            Category <span class="required">*</span>
+          </label>
+
+          <select name="category_id"
+                  id="newSkillCat"
+                  required>
+
+            <option value="">Select a category</option>
+
+            {% for r in categories %}
+            <option value="{{ r.CategoryID }}">
+              {{ r.CategoryName }}
+            </option>
+            {% endfor %}
+
+          </select>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="newSkillDesc">Description</label>
+
+          <textarea name="description"
+                    id="newSkillDesc"
+                    rows="4"
+                    maxlength="300"
+                    placeholder="Enter a brief skill description..."></textarea>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button type="submit"
+                  class="btn btn-primary"
+                  id="skillSubmitBtn">
+            Add Skill
+          </button>
+
+          <button type="button"
+                  class="btn btn-secondary"
+                  id="skillCancelBtn"
+                  onclick="resetSkillForm()"
+                  style="display:none;">
+            Cancel
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+    {% endif %}
+
+  </div>
+
 </div>
-{% if session.get("role") == "Admin" %}<div class="card"><h2 class="card-title">Add or edit skill</h2>
-<p>For edits, select the existing record and enter all replacement values.</p><form method="post">
-<input type="hidden" name="kind" value="skill">
-<label>Record to edit (leave blank to add)</label><select name="record_id"><option value="">New record</option>{% for r in skills %}<option value="{{ r.SkillID }}">{{ r.SkillName }}</option>{% endfor %}</select>
-<label>Skill Name</label><input name="skill_name" maxlength="80" required />
-<label>Description</label><textarea name="description" maxlength="300"></textarea>
-<label>Category Id</label><select name="category_id" required>{% for r in categories %}<option value="{{ r.CategoryID }}">{{ r.CategoryName }}</option>{% endfor %}</select>
-<button class="btn btn-primary" type="submit">Save</button></form>
+
+<div id="categoriesPane" style="display:none;">
+
+  <div class="catalogue-layout {% if not is_admin %}read-only{% endif %}">
+
+    <div class="card">
+
+      <div class="catalogue-heading">
+
+        <h3 class="card-title">AI Categories</h3>
+
+        <span class="badge badge-lavender">
+          {{ categories | length }} Categories
+        </span>
+
+      </div>
+
+      <div class="table-toolbar">
+
+        <input type="text"
+               id="categorySearch"
+               placeholder="Search categories..."
+               style="width:240px; max-width:100%;"
+               onkeyup="filterTable('categorySearch', 'catListTable')" />
+
+      </div>
+
+      <div class="table-responsive">
+
+        <table id="catListTable">
+
+          <thead>
+
+            <tr>
+              <th>Category Name</th>
+              <th>Description</th>
+
+              {% if is_admin %}
+              <th style="text-align:right;">Action</th>
+              {% endif %}
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            {% for r in categories %}
+
+            <tr>
+
+              <td>
+                <strong>{{ r.CategoryName }}</strong>
+              </td>
+
+              <td>
+                {{ r.Description or '—' }}
+              </td>
+
+              {% if is_admin %}
+
+              <td class="row-actions">
+
+                <button type="button"
+                        class="btn btn-secondary btn-sm"
+                        data-id="{{ r.CategoryID }}"
+                        data-name="{{ r.CategoryName }}"
+                        data-description="{{ r.Description or '' }}"
+                        onclick="editCategory(this)">
+                  Edit
+                </button>
+
+              </td>
+
+              {% endif %}
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+              <td colspan="{{ 3 if is_admin else 2 }}"
+                  style="text-align:center; padding:2rem;">
+                No categories available.
+              </td>
+            </tr>
+
+            {% endfor %}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+    {% if is_admin %}
+
+    <div class="card" id="categoryFormCard">
+
+      <h3 class="card-title"
+          id="categoryFormTitle"
+          style="margin-bottom:0.5rem;">
+        Add a Category
+      </h3>
+
+      <p class="catalogue-description"
+         style="margin-bottom:1.25rem;">
+        Organize technical skills and AI services into relevant categories.
+      </p>
+
+      <form method="post"
+            id="categoryForm"
+            action="{{ url_for('admin_categories_skills') }}">
+
+        <input type="hidden"
+               name="kind"
+               value="category" />
+
+        <input type="hidden"
+               name="record_id"
+               id="categoryRecordId"
+               value="" />
+
+        <div class="form-group">
+
+          <label for="newCatName">
+            Category Name <span class="required">*</span>
+          </label>
+
+          <input type="text"
+                 name="category_name"
+                 id="newCatName"
+                 maxlength="60"
+                 placeholder="e.g., Generative AI"
+                 required />
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="newCatDesc">Description</label>
+
+          <textarea name="description"
+                    id="newCatDesc"
+                    rows="4"
+                    maxlength="300"
+                    placeholder="Enter a brief category description..."></textarea>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button type="submit"
+                  class="btn btn-primary"
+                  id="categorySubmitBtn">
+            Add Category
+          </button>
+
+          <button type="button"
+                  class="btn btn-secondary"
+                  id="categoryCancelBtn"
+                  onclick="resetCategoryForm()"
+                  style="display:none;">
+            Cancel
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+    {% endif %}
+
+  </div>
+
 </div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+
+function switchCatTab(paneId, btn) {
+
+  document.getElementById('skillsPane').style.display = 'none';
+  document.getElementById('categoriesPane').style.display = 'none';
+
+  document.getElementById(paneId).style.display = 'block';
+
+  document.querySelectorAll('#catalogueTabs .tab-btn').forEach(function (tab) {
+    tab.classList.remove('active');
+  });
+
+  btn.classList.add('active');
+
+}
+
+{% if is_admin %}
+
+function editSkill(button) {
+
+  document.getElementById('skillRecordId').value =
+    button.dataset.id;
+
+  document.getElementById('newSkillName').value =
+    button.dataset.name;
+
+  document.getElementById('newSkillDesc').value =
+    button.dataset.description;
+
+  document.getElementById('newSkillCat').value =
+    button.dataset.category;
+
+  document.getElementById('skillFormTitle').textContent =
+    'Edit Skill';
+
+  document.getElementById('skillSubmitBtn').textContent =
+    'Update Skill';
+
+  document.getElementById('skillCancelBtn').style.display =
+    'inline-flex';
+
+  document.getElementById('skillFormCard').scrollIntoView({
+    behavior: 'smooth',
+    block: 'nearest'
+  });
+
+}
+
+function resetSkillForm() {
+
+  document.getElementById('skillForm').reset();
+
+  document.getElementById('skillRecordId').value = '';
+
+  document.getElementById('skillFormTitle').textContent =
+    'Add a Skill';
+
+  document.getElementById('skillSubmitBtn').textContent =
+    'Add Skill';
+
+  document.getElementById('skillCancelBtn').style.display =
+    'none';
+
+}
+
+function editCategory(button) {
+
+  document.getElementById('categoryRecordId').value =
+    button.dataset.id;
+
+  document.getElementById('newCatName').value =
+    button.dataset.name;
+
+  document.getElementById('newCatDesc').value =
+    button.dataset.description;
+
+  document.getElementById('categoryFormTitle').textContent =
+    'Edit Category';
+
+  document.getElementById('categorySubmitBtn').textContent =
+    'Update Category';
+
+  document.getElementById('categoryCancelBtn').style.display =
+    'inline-flex';
+
+  document.getElementById('categoryFormCard').scrollIntoView({
+    behavior: 'smooth',
+    block: 'nearest'
+  });
+
+}
+
+function resetCategoryForm() {
+
+  document.getElementById('categoryForm').reset();
+
+  document.getElementById('categoryRecordId').value = '';
+
+  document.getElementById('categoryFormTitle').textContent =
+    'Add a Category';
+
+  document.getElementById('categorySubmitBtn').textContent =
+    'Add Category';
+
+  document.getElementById('categoryCancelBtn').style.display =
+    'none';
+
+}
+
 {% endif %}
+
+</script>
+
 {% endblock %}

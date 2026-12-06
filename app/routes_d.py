@@ -58,11 +58,33 @@ def owned_assignment(aid):
     return row
 
 def projects():
-    return query_all("""SELECT p.*, (SELECT COUNT(*) FROM Proposal r WHERE r.ProjectID=p.ProjectID
-    AND r.ProposalStatus='Pending') AS PendingCount,
-    (SELECT TOP 1 a.AssignmentID FROM Assignment a JOIN Proposal r ON r.ProposalID=a.ProposalID
-    WHERE r.ProjectID=p.ProjectID ORDER BY a.AssignmentID DESC) AS AssignmentID
-    FROM Project p WHERE p.ClientID=? ORDER BY p.ProjectID DESC""", (scope()[1],))
+    return query_all("""
+        SELECT
+            p.*,
+            s.ServiceName,
+            dbo.fn_ProposalCount(p.ProjectID) AS ProposalCount,
+
+            (SELECT COUNT(*)
+             FROM Proposal r
+             WHERE r.ProjectID = p.ProjectID
+               AND r.ProposalStatus = 'Pending'
+            ) AS PendingCount,
+
+            (SELECT TOP 1 a.AssignmentID
+             FROM Assignment a
+             JOIN Proposal r
+                 ON r.ProposalID = a.ProposalID
+             WHERE r.ProjectID = p.ProjectID
+             ORDER BY a.AssignmentID DESC
+            ) AS AssignmentID
+
+        FROM Project p
+        JOIN AIService s
+            ON s.ServiceID = p.ServiceID
+
+        WHERE p.ClientID = ?
+        ORDER BY p.ProjectID DESC
+    """, (scope()[1],))
 
 def freelancer_assignments():
     return render_template('freelancer_assignments.html', rows=assignments())
@@ -114,7 +136,18 @@ def complaints():
     return render_template(template, rows=rows)
 
 def client_payments():
-    return render_template('client_payments.html', rows=payments())
+    rows = payments()
+    aa = assignments()
+
+    return render_template(
+        'client_payments.html',
+        rows=rows,
+        paid=sum(r['TotalPaid'] for r in aa),
+        outstanding=sum(
+            r['OutstandingAmount'] for r in aa
+            if r['AssignmentStatus'] == 'Active'
+        )
+    )
 
 def client_dashboard():
     rows = projects()
@@ -362,7 +395,6 @@ def register(app):
     from app.endpoints import PAGES, ACTIONS
 
     views = {
-        'client_post_project': client_post_project,
         'freelancer_assignments': freelancer_assignments,
         'freelancer_payments': freelancer_payments,
         'client_dashboard': client_dashboard,
