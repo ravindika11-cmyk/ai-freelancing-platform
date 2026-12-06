@@ -4,13 +4,37 @@ from flask import abort, flash, redirect, render_template, request, session, url
 from app.db import query_all, query_one, execute, call_proc, DatabaseError
 from app.routing import add_route
 
-ASSIGN = """SELECT s.*, a.StartDate, a.EndDate, p.ClientID, r.FreelancerID
-FROM vw_AssignmentPaymentSummary s JOIN Assignment a ON a.AssignmentID=s.AssignmentID
-JOIN Proposal r ON r.ProposalID=a.ProposalID JOIN Project p ON p.ProjectID=r.ProjectID"""
-PAY = """SELECT pay.*, p.Title AS ProjectTitle, p.ClientID, r.FreelancerID
-FROM Payment pay JOIN Assignment a ON a.AssignmentID=pay.AssignmentID
-JOIN Proposal r ON r.ProposalID=a.ProposalID JOIN Project p ON p.ProjectID=r.ProjectID"""
-
+ASSIGN = """
+SELECT
+    s.*,
+    a.StartDate,
+    a.EndDate,
+    p.ClientID,
+    r.FreelancerID,
+    p.PostedDate,
+    p.ProjectStatus,
+    r.ProposedAmount,
+    r.EstimatedDays,
+    f.Country AS FreelancerCountry,
+    dbo.fn_ProposalCount(p.ProjectID) AS ProposalCount
+FROM vw_AssignmentPaymentSummary s
+JOIN Assignment a
+    ON a.AssignmentID = s.AssignmentID
+JOIN Proposal r
+    ON r.ProposalID = a.ProposalID
+JOIN Project p
+    ON p.ProjectID = r.ProjectID
+JOIN Freelancer f
+    ON f.FreelancerID = r.FreelancerID
+"""
+PAY = """
+SELECT pay.*, p.Title AS ProjectTitle,
+       p.ClientID, r.FreelancerID
+FROM Payment pay
+JOIN Assignment a ON a.AssignmentID = pay.AssignmentID
+JOIN Proposal r ON r.ProposalID = a.ProposalID
+JOIN Project p ON p.ProjectID = r.ProjectID
+"""
 def scope():
     role = session['role']
     key = 'client_id' if role == 'Client' else 'freelancer_id'
@@ -93,10 +117,42 @@ def client_payments():
     return render_template('client_payments.html', rows=payments())
 
 def client_dashboard():
-    rows=projects(); aa=assignments()
-    return render_template('client_dashboard.html', rows=rows, count=len(rows),
-        pending=sum(r['PendingCount'] for r in rows), paid=sum(r['TotalPaid'] for r in aa),
-        outstanding=sum(r['OutstandingAmount'] for r in aa if r['AssignmentStatus']=='Active'))
+    rows = projects()
+    aa = assignments()
+
+    latest_proposals = query_all("""
+        SELECT TOP 5
+            r.ProposalID,
+            r.ProjectID,
+            r.ProposedAmount,
+            r.EstimatedDays,
+            r.ProposalStatus,
+            p.Title AS ProjectTitle,
+            f.FirstName + ' ' + f.LastName AS FreelancerName
+        FROM Proposal r
+        JOIN Project p ON p.ProjectID = r.ProjectID
+        JOIN Freelancer f ON f.FreelancerID = r.FreelancerID
+        WHERE p.ClientID = ?
+          AND r.ProposalStatus = 'Pending'
+          AND p.ProjectStatus = 'Open'
+        ORDER BY r.SubmittedDate DESC, r.ProposalID DESC
+    """, (scope()[1],))
+
+    return render_template(
+        'client_dashboard.html',
+        rows=rows,
+        count=len(rows),
+        pending=sum(
+            r['PendingCount'] for r in rows
+            if r['ProjectStatus'] == 'Open'
+        ),
+        paid=sum(r['TotalPaid'] for r in aa),
+        outstanding=sum(
+            r['OutstandingAmount'] for r in aa
+            if r['AssignmentStatus'] == 'Active'
+        ),
+        latest_proposals=latest_proposals
+    )
 
 def client_my_projects():
     return render_template('client_my_projects.html', rows=projects())
