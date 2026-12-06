@@ -1,92 +1,15 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
 {% extends 'base.html' %}
 {% set active_page = 'browse' %}
-{% block title %}Enterprise Support LLM Fine-Tuning — AI Freelance Hub{% endblock %}
-{% block page_title %}Enterprise Support LLM Fine-Tuning{% endblock %}
-{% block page_subtitle %}Project details and proposal submission{% endblock %}
+{% block page_title %}{{ project.Title }}{% endblock %}
+{% block page_subtitle %}{{ project.ServiceName }} · {{ project.ProjectStatus }}{% endblock %}
 {% block content %}
-      
-    <div style="margin-bottom:1rem;">
-      <a href="{{ url_for('freelancer_browse_projects') }}" class="btn btn-secondary btn-sm">&larr; Back to projects</a>
-    </div>
-
-    <div style="display:grid; grid-template-columns: 2fr 1fr; gap:1.5rem;">
-      <div>
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <span class="badge badge-lavender">Open</span>
-              <span style="font-size:0.8rem; color:var(--text-muted); margin-left:0.5rem;">Generative AI &bull; Custom LLM Fine-Tuning</span>
-            </div>
-            <span style="font-size:0.85rem; color:var(--text-muted);">4 proposals received so far</span>
-          </div>
-          <h2 style="font-size:1.2rem; font-weight:700; margin-bottom:0.75rem;">Project Description</h2>
-          <p style="color:var(--text-main); font-size:0.925rem; margin-bottom:1rem;">
-            We are looking for an experienced Machine Learning Engineer to fine-tune an open-weights 8B parameter language model on 45,000 anonymized customer support transcripts. Deliverables include dataset cleaning scripts, LoRA adapter weights, evaluation benchmarks against our baseline, and a quantized deployment container.
-          </p>
-
-          <h3 style="font-size:1rem; font-weight:600; margin:1.25rem 0 0.65rem;">Required Skills &amp; Minimum Levels</h3>
-          <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
-            <span class="badge badge-lavender">PyTorch &mdash; Expert</span>
-            <span class="badge badge-lavender">LLM Fine-Tuning (LoRA/QLoRA) &mdash; Advanced</span>
-            <span class="badge badge-grey">Python &mdash; Advanced</span>
-            <span class="badge badge-grey">Docker &mdash; Intermediate</span>
-          </div>
-        </div>
-
-        <div class="card" id="proposalFormCard">
-          <div class="card-header">
-            <h2 class="card-title">Send Proposal</h2>
-          </div>
-          <form method="post">
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Bid Amount (USD) <span class="required">*</span></label>
-                <input name="proposed_amount" type="number" id="bidAmount" min="50" step="10" placeholder="e.g., 3200" required />
-              </div>
-              <div class="form-group">
-                <label>Estimated Days <span class="required">*</span></label>
-                <input name="estimated_days" type="number" id="estDays" min="1" max="365" placeholder="e.g., 14" required />
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Cover Letter <span class="required">*</span></label>
-              <textarea name="cover_letter" rows="5" placeholder="Describe your relevant experience with LLM fine-tuning, proposed approach, and milestones..." required></textarea>
-            </div>
-            <div class="form-actions">
-              <button type="submit" class="btn btn-primary">Submit Proposal</button>
-              <a href="{{ url_for('freelancer_browse_projects') }}" class="btn btn-secondary">Cancel</a>
-            </div>
-          </form>
-        </div>
-
-        <div class="alert alert-info" id="alreadySentBanner" style="display:none;">
-          <span><strong>You already sent a proposal</strong> for this project. You can track or withdraw it from <a href="{{ url_for('freelancer_my_proposals') }}" style="font-weight:600;">My proposals</a>.</span>
-        </div>
-      </div>
-
-      <div>
-        <div class="card">
-          <h3 class="card-title" style="margin-bottom:1rem;">Project Summary</h3>
-          <div style="display:flex; flex-direction:column; gap:0.85rem; font-size:0.9rem;">
-            <div>
-              <div style="color:var(--text-muted); font-size:0.78rem;">CLIENT</div>
-              <strong>TechNova Solutions</strong> (Sri Lanka)
-            </div>
-            <div>
-              <div style="color:var(--text-muted); font-size:0.78rem;">BUDGET</div>
-              <strong style="font-size:1.15rem; color:var(--indigo-primary);">$3,500.00</strong>
-            </div>
-            <div>
-              <div style="color:var(--text-muted); font-size:0.78rem;">DEADLINE</div>
-              <strong>December 20, 2026</strong>
-            </div>
-            <div>
-              <div style="color:var(--text-muted); font-size:0.78rem;">CATEGORY &amp; SERVICE</div>
-              <div>Generative AI / Custom LLM Fine-Tuning</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+<div class="card"><p>{{ project.Description }}</p><p>Budget: {{ project.Budget|money }} | Deadline: {{ project.Deadline|date }}</p>
+<h3>Skill requirements</h3><ul>{% for r in requirements %}<li>{{ r.SkillName }} — {{ r.MinProficiency }}: {{ r.Details or '' }}</li>{% else %}<li>No specified skills.</li>{% endfor %}</ul></div>
+<div class="card"><h3>Submit proposal</h3>
+{% if existing %}<p>Your proposal: {{ existing.ProposalStatus }}</p>{% elif project.ProjectStatus == 'Open' %}
+<form method="post"><div class="form-group"><label>Proposed amount</label><input name="proposed_amount" type="number" min="0.01" step="0.01" required></div>
+<div class="form-group"><label>Estimated days</label><input name="estimated_days" type="number" min="1" required></div>
+<div class="form-group"><label>Cover letter</label><textarea name="cover_letter" maxlength="2000"></textarea></div><button class="btn btn-primary">Submit proposal</button></form>
+{% else %}<p>This project is closed to proposals.</p>{% endif %}</div>
+<a href="{{ url_for('freelancer_browse_projects') }}">Back to projects</a>
 {% endblock %}
