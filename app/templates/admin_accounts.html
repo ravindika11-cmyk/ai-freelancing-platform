@@ -1,106 +1,319 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+
+{# Developed with AI assistance (Claude and ChatGPT). Declare in the GenAI declaration. #}
+
 {% extends 'base.html' %}
 {% set active_page = 'accounts' %}
-{% block title %}User Accounts Directory — AI Freelance Hub{% endblock %}
-{% block page_title %}User Accounts Directory{% endblock %}
-{% block page_subtitle %}Manage platform users, inspect roles, and suspend or activate accounts{% endblock %}
-{% block content %}
-      
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-label">Freelancers</div><div class="stat-value">48</div></div>
-      <div class="stat-card"><div class="stat-label">Clients</div><div class="stat-value">31</div></div>
-      <div class="stat-card"><div class="stat-label">Admins</div><div class="stat-value">3</div></div>
-      <div class="stat-card"><div class="stat-label">Managers</div><div class="stat-value">2</div></div>
-    </div>
 
-    <div class="card">
-      <div class="table-toolbar">
-        <div class="filter-group">
-          <input type="text" id="accSearch" placeholder="Search username, name, or country..." style="width:260px;" onkeyup="filterTable('accSearch', 'accTable')" />
-          <select id="accRoleFilter" style="width:160px;" onchange="filterAccounts()">
-            <option value="">All Roles</option>
-            <option value="Freelancer">Freelancer</option>
-            <option value="Client">Client</option>
-            <option value="Admin">Admin</option>
-            <option value="Manager">Manager</option>
-          </select>
-          <select id="accStatusFilter" style="width:160px;" onchange="filterAccounts()">
-            <option value="">All Statuses</option>
-            <option value="Active">Active</option>
-            <option value="Suspended">Suspended</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="table-responsive">
-        <table id="accTable">
-          <thead>
-            <tr>
-              <th>Username</th>
-              <th>Role</th>
-              <th>Name</th>
-              <th>Country</th>
-              <th>Status</th>
-              <th>Created</th>
-              <th>Last Login</th>
-              <th class="admin-only-control" style="text-align:right;">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr data-role="Freelancer" data-status="Active">
-              <td><strong>nimal_ai</strong></td>
-              <td>Freelancer</td>
-              <td>Nimal Perera</td>
-              <td>Sri Lanka</td>
-              <td><span class="badge badge-green" id="u1-st">Active</span></td>
-              <td>2026-05-10</td>
-              <td>2026-12-01 09:42</td>
-              <td class="row-actions admin-only-control">
-                <button type="button" class="btn btn-outline-danger btn-sm" id="u1-btn"
-                  onclick="confirmPost('Suspend account', 'Suspend account nimal_ai?', '{{ url_for("admin_toggle_account", user_id=1) }}')">Suspend</button>
-              </td>
-            </tr>
-            <tr data-role="Client" data-status="Active">
-              <td><strong>technova</strong></td>
-              <td>Client</td>
-              <td>TechNova Solutions</td>
-              <td>Sri Lanka</td>
-              <td><span class="badge badge-green" id="u2-st">Active</span></td>
-              <td>2026-06-14</td>
-              <td>2026-11-30 18:15</td>
-              <td class="row-actions admin-only-control">
-                <button type="button" class="btn btn-outline-danger btn-sm" id="u2-btn"
-                  onclick="confirmPost('Suspend account', 'Suspend account technova?', '{{ url_for("admin_toggle_account", user_id=2) }}')">Suspend</button>
-              </td>
-            </tr>
-            <tr data-role="Freelancer" data-status="Suspended">
-              <td><strong>spam_bot99</strong></td>
-              <td>Freelancer</td>
-              <td>Test User</td>
-              <td>India</td>
-              <td><span class="badge badge-red" id="u3-st">Suspended</span></td>
-              <td>2026-08-01</td>
-              <td>2026-08-03 11:10</td>
-              <td class="row-actions admin-only-control">
-                <button type="button" class="btn btn-success btn-sm" id="u3-btn"
-                  onclick="confirmPost('Activate account', 'Activate account spam_bot99?', '{{ url_for("admin_toggle_account", user_id=3) }}')">Activate</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+{% block title %}
+User Accounts Directory - AI Freelance Hub
 {% endblock %}
+
+{% block page_title %}
+User Accounts Directory
+{% endblock %}
+
+{% block page_subtitle %}
+Manage platform users, inspect roles, and suspend or activate accounts
+{% endblock %}
+
+{% block content %}
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-label">Freelancers</div>
+        <div class="stat-value">
+            {{ counts['Freelancer'] }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Clients</div>
+        <div class="stat-value">
+            {{ counts['Client'] }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Admins</div>
+        <div class="stat-value">
+            {{ counts['Admin'] }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Managers</div>
+        <div class="stat-value">
+            {{ counts['Manager'] }}
+        </div>
+    </div>
+
+</div>
+
+{% if session.get('role') == 'Manager' %}
+<div class="card">
+    <strong>Read-only access</strong>
+    <p style="color:var(--text-muted);">
+        Managers can view user accounts.
+        Only administrators can change account status.
+    </p>
+</div>
+{% endif %}
+
+<div class="card">
+
+    <div class="table-toolbar">
+
+        <div class="filter-group">
+
+            <input
+                type="text"
+                id="accSearch"
+                placeholder="Search username, name, or country..."
+                style="width:260px;"
+                oninput="filterAccounts()"
+            />
+
+            <select
+                id="accRoleFilter"
+                style="width:160px;"
+                onchange="filterAccounts()"
+            >
+                <option value="">All Roles</option>
+                <option value="Freelancer">Freelancer</option>
+                <option value="Client">Client</option>
+                <option value="Admin">Admin</option>
+                <option value="Manager">Manager</option>
+            </select>
+
+            <select
+                id="accStatusFilter"
+                style="width:160px;"
+                onchange="filterAccounts()"
+            >
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Suspended">Suspended</option>
+                <option value="Deactivated">Deactivated</option>
+            </select>
+
+        </div>
+
+    </div>
+
+    <p id="accountCount"
+       style="color:var(--text-muted); margin:1rem 0;">
+        Showing {{ rows|length }} accounts
+    </p>
+
+    <div class="table-responsive">
+
+        <table id="accTable">
+
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Name</th>
+                    <th>Country</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Last Login</th>
+
+                    {% if session.get('role') == 'Admin' %}
+                    <th style="text-align:right;">Action</th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in rows %}
+
+                <tr
+                    data-role="{{ row.Role }}"
+                    data-status="{{ row.AccountStatus }}"
+                    data-search="{{ row.Username }} {{ row.DisplayName or '' }} {{ row.Country or '' }}"
+                >
+
+                    <td>
+                        <strong>{{ row.Username }}</strong>
+                    </td>
+
+                    <td>{{ row.Role }}</td>
+
+                    <td>{{ row.DisplayName or '-' }}</td>
+
+                    <td>{{ row.Country or '-' }}</td>
+
+                    <td>
+
+                        {% if row.AccountStatus == 'Active' %}
+
+                        <span class="badge badge-green">
+                            Active
+                        </span>
+
+                        {% elif row.AccountStatus == 'Suspended' %}
+
+                        <span class="badge badge-red">
+                            Suspended
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge badge-lavender">
+                            {{ row.AccountStatus }}
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ row.CreatedDate|date }}
+                    </td>
+
+                    <td>
+                        {% if row.LastLogin %}
+                            {{ row.LastLogin|date('%d %b %Y %H:%M') }}
+                        {% else %}
+                            Never
+                        {% endif %}
+                    </td>
+
+                    {% if session.get('role') == 'Admin' %}
+
+                    <td style="text-align:right;">
+
+                        {% if row.UserID|int == session.get('user_id')|int %}
+
+                        <span style="color:var(--text-muted);">
+                            Your account
+                        </span>
+
+                        {% elif row.AccountStatus in ['Active', 'Suspended'] %}
+
+                        <form
+                            method="post"
+                            action="{{ url_for('admin_toggle_account', user_id=row.UserID) }}"
+                            style="display:inline;"
+                            onsubmit="return confirm('Are you sure you want to change this account status?');"
+                        >
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token }}"
+                            />
+
+                            {% if row.AccountStatus == 'Active' %}
+
+                            <button
+                                type="submit"
+                                class="btn btn-outline-danger btn-sm"
+                            >
+                                Suspend
+                            </button>
+
+                            {% else %}
+
+                            <button
+                                type="submit"
+                                class="btn btn-success btn-sm"
+                            >
+                                Activate
+                            </button>
+
+                            {% endif %}
+
+                        </form>
+
+                        {% else %}
+
+                        <span style="color:var(--text-muted);">
+                            No action
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    {% endif %}
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <p id="noAccounts"
+           style="display:none; padding:1rem; text-align:center;">
+            No matching accounts found.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
 {% block extra_js %}
-  <script>
+
+<script>
+
 function filterAccounts() {
-        const r = document.getElementById('accRoleFilter').value;
-        const s = document.getElementById('accStatusFilter').value;
-        document.querySelectorAll('#accTable tbody tr').forEach(tr => {
-          const m1 = !r || tr.dataset.role === r;
-          const m2 = !s || tr.dataset.status === s;
-          tr.style.display = (m1 && m2) ? '' : 'none';
-        });
-      }
-  </script>
+
+    const search = document
+        .getElementById('accSearch')
+        .value.toLowerCase().trim();
+
+    const role = document
+        .getElementById('accRoleFilter').value;
+
+    const status = document
+        .getElementById('accStatusFilter').value;
+
+    const rows = document.querySelectorAll(
+        '#accTable tbody tr'
+    );
+
+    let visible = 0;
+
+    rows.forEach(row => {
+
+        const matchSearch =
+            row.dataset.search.toLowerCase().includes(search);
+
+        const matchRole =
+            !role || row.dataset.role === role;
+
+        const matchStatus =
+            !status || row.dataset.status === status;
+
+        const show =
+            matchSearch && matchRole && matchStatus;
+
+        row.style.display = show ? '' : 'none';
+
+        if (show) {
+            visible++;
+        }
+
+    });
+
+    document.getElementById('accountCount').textContent =
+        'Showing ' + visible + ' of ' + rows.length + ' accounts';
+
+    document.getElementById('noAccounts').style.display =
+        visible === 0 ? 'block' : 'none';
+
+}
+
+filterAccounts();
+
+</script>
+
 {% endblock %}

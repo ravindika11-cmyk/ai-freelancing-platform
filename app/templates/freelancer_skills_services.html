@@ -1,101 +1,33 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
 {% extends 'base.html' %}
 {% set active_page = 'profile' %}
-{% block title %}Skills and services — AI Freelance Hub{% endblock %}
+{% block title %}Skills and services{% endblock %}
 {% block page_title %}Skills and services{% endblock %}
-{% block page_subtitle %}Manage your technical skills and AI service rates{% endblock %}
 {% block content %}
-      
-    {% if form_error %}<div class="alert alert-error">{{ form_error }}</div>{% endif %}
+<div class="card"><h2 class="card-title">My skills</h2>
+<div class="table-responsive"><table><thead><tr><th>Skill</th><th>Category</th><th>Level</th><th>Years</th></tr></thead><tbody>
+{% for r in myskills %}<tr><td>{{ r.SkillName }}</td><td>{{ r.CategoryName }}</td><td>{{ r.ProficiencyLevel }}</td><td>{{ r.YearsExperience }}</td></tr>{% else %}<tr><td colspan="4">No records</td></tr>{% endfor %}
+</tbody></table></div>
+</div>
+<div class="card"><h2 class="card-title">Add or update skill</h2>
+<form method="post">
+<input type="hidden" name="form_name" value="add_skill">
+<label>Skill Id</label><select name="skill_id" required>{% for r in skills %}<option value="{{ r.SkillID }}">{{ r.SkillName }}</option>{% endfor %}</select>
+<label>Proficiency Level</label><select name="proficiency_level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select>
+<label>Years Experience</label><input name="years_experience" type="number" min="0" max="60" step="0.1" required />
+<button class="btn btn-primary" type="submit">Save</button></form>
+</div>
+<div class="card"><h2 class="card-title">My services</h2>
+<div class="table-responsive"><table><thead><tr><th>Service</th><th>Base fee</th><th>My rate</th><th>Availability</th></tr></thead><tbody>
+{% for r in myservices %}<tr><td>{{ r.ServiceName }}</td><td>{{ r.BaseFee|money }}</td><td>{{ r.ServiceRate|money }}</td><td>{{ r.Availability }}</td></tr>{% else %}<tr><td colspan="4">No records</td></tr>{% endfor %}
+</tbody></table></div>
+</div>
+<div class="card"><h2 class="card-title">Add or update service</h2>
+<form method="post">
+<input type="hidden" name="form_name" value="offer_service">
+<label>Service Id</label><select name="service_id" required>{% for r in services %}<option value="{{ r.ServiceID }}">{{ r.ServiceName }}</option>{% endfor %}</select>
+<label>Service Rate</label><input name="service_rate" type="number" min="0.01" step="0.01" required />
+<label>Availability</label><select name="availability"><option>Available</option><option>Busy</option><option>Unavailable</option></select>
+<button class="btn btn-primary" type="submit">Save</button></form>
+</div>
 
-    <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
-      <div class="card" style="margin-bottom:0;">
-        <div class="card-header"><h2 class="card-title">My Skills</h2></div>
-        <div class="table-responsive">
-          <table id="mySkillsTable">
-            <thead><tr><th>Skill</th><th>Category</th><th>Level</th><th>Years</th></tr></thead>
-            <tbody>
-              <tr><td><strong>PyTorch</strong></td><td>Deep Learning</td><td><span class="badge badge-lavender">Expert</span></td><td>5</td></tr>
-              <tr><td><strong>LLM Fine-Tuning</strong></td><td>Generative AI</td><td><span class="badge badge-lavender">Advanced</span></td><td>3</td></tr>
-              <tr><td><strong>Python</strong></td><td>Programming</td><td><span class="badge badge-lavender">Expert</span></td><td>6</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:0;">
-        <div class="card-header"><h2 class="card-title">Add or Update Skill</h2></div>
-        <form method="post">
-          <input type="hidden" name="form_name" value="add_skill" />
-          <div class="form-group">
-            <label>Choose Skill <span class="required">*</span></label>
-            <select name="skill_id" id="skillSelect">
-              <option value="LangChain|Generative AI">LangChain (Generative AI)</option>
-              <option value="OpenCV|Computer Vision">OpenCV (Computer Vision)</option>
-              <option value="TensorFlow|Deep Learning">TensorFlow (Deep Learning)</option>
-            </select>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Proficiency Level <span class="required">*</span></label>
-              <select name="proficiency_level" id="skillLevel">
-                <option value="Beginner">Beginner</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Advanced" selected>Advanced</option>
-                <option value="Expert">Expert</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Years <span class="required">*</span></label>
-              <input name="years_experience" type="number" id="skillYears" min="1" max="30" value="2" required />
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary">Save Skill</button>
-        </form>
-      </div>
-    </div>
-
-    <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:1.5rem;">
-      <div class="card" style="margin-bottom:0;">
-        <div class="card-header"><h2 class="card-title">My Services</h2></div>
-        <div class="table-responsive">
-          <table id="myServicesTable">
-            <thead><tr><th>Service</th><th>Base Fee</th><th>My Rate</th><th>Availability</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Custom LLM Fine-Tuning</strong></td><td>$1,200.00</td><td>$1,500.00</td><td><span class="badge badge-green">Available</span></td></tr>
-              <tr><td><strong>RAG Chatbot</strong></td><td>$800.00</td><td>$950.00</td><td><span class="badge badge-green">Available</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:0;">
-        <div class="card-header"><h2 class="card-title">Add or Update Service</h2></div>
-        <form method="post">
-          <input type="hidden" name="form_name" value="offer_service" />
-          <div class="form-group">
-            <label>Choose AI Service <span class="required">*</span></label>
-            <select name="service_id" id="srvSelect">
-              <option value="Computer Vision Pipeline|1500">Computer Vision Pipeline (Base fee: $1,500)</option>
-              <option value="Predictive Analytics|900">Predictive Analytics (Base fee: $900)</option>
-              <option value="Custom LLM Fine-Tuning|1200">Custom LLM Fine-Tuning (Base fee: $1,200)</option>
-            </select>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>My Rate (USD) <span class="required">*</span></label>
-              <input name="service_rate" type="number" id="srvRate" min="1" step="10" placeholder="e.g., 1400" required />
-            </div>
-            <div class="form-group">
-              <label>Availability <span class="required">*</span></label>
-              <select name="availability" id="srvAvail">
-                <option value="Available">Available</option>
-                <option value="Unavailable">Unavailable</option>
-              </select>
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary">Save Service</button>
-        </form>
-      </div>
-    </div>
 {% endblock %}
