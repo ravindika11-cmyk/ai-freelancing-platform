@@ -1,16 +1,40 @@
-﻿# Module D - created with AI assistance (ChatGPT).
+# Module D - created with AI assistance (ChatGPT).
 from decimal import Decimal, InvalidOperation
 from flask import abort, flash, redirect, render_template, request, session, url_for
 from app.db import query_all, query_one, execute, call_proc, DatabaseError
 from app.routing import add_route
 
-ASSIGN = """SELECT s.*, a.StartDate, a.EndDate, p.ClientID, r.FreelancerID
-FROM vw_AssignmentPaymentSummary s JOIN Assignment a ON a.AssignmentID=s.AssignmentID
-JOIN Proposal r ON r.ProposalID=a.ProposalID JOIN Project p ON p.ProjectID=r.ProjectID"""
-PAY = """SELECT pay.*, p.Title AS ProjectTitle, p.ClientID, r.FreelancerID
-FROM Payment pay JOIN Assignment a ON a.AssignmentID=pay.AssignmentID
-JOIN Proposal r ON r.ProposalID=a.ProposalID JOIN Project p ON p.ProjectID=r.ProjectID"""
-
+ASSIGN = """
+SELECT
+    s.*,
+    a.StartDate,
+    a.EndDate,
+    p.ClientID,
+    r.FreelancerID,
+    p.PostedDate,
+    p.ProjectStatus,
+    r.ProposedAmount,
+    r.EstimatedDays,
+    f.Country AS FreelancerCountry,
+    dbo.fn_ProposalCount(p.ProjectID) AS ProposalCount
+FROM vw_AssignmentPaymentSummary s
+JOIN Assignment a
+    ON a.AssignmentID = s.AssignmentID
+JOIN Proposal r
+    ON r.ProposalID = a.ProposalID
+JOIN Project p
+    ON p.ProjectID = r.ProjectID
+JOIN Freelancer f
+    ON f.FreelancerID = r.FreelancerID
+"""
+PAY = """
+SELECT pay.*, p.Title AS ProjectTitle,
+       p.ClientID, r.FreelancerID
+FROM Payment pay
+JOIN Assignment a ON a.AssignmentID = pay.AssignmentID
+JOIN Proposal r ON r.ProposalID = a.ProposalID
+JOIN Project p ON p.ProjectID = r.ProjectID
+"""
 def scope():
     role = session['role']
     key = 'client_id' if role == 'Client' else 'freelancer_id'
@@ -93,10 +117,42 @@ def client_payments():
     return render_template('client_payments.html', rows=payments())
 
 def client_dashboard():
-    rows=projects(); aa=assignments()
-    return render_template('client_dashboard.html', rows=rows, count=len(rows),
-        pending=sum(r['PendingCount'] for r in rows), paid=sum(r['TotalPaid'] for r in aa),
-        outstanding=sum(r['OutstandingAmount'] for r in aa if r['AssignmentStatus']=='Active'))
+    rows = projects()
+    aa = assignments()
+
+    latest_proposals = query_all("""
+        SELECT TOP 5
+            r.ProposalID,
+            r.ProjectID,
+            r.ProposedAmount,
+            r.EstimatedDays,
+            r.ProposalStatus,
+            p.Title AS ProjectTitle,
+            f.FirstName + ' ' + f.LastName AS FreelancerName
+        FROM Proposal r
+        JOIN Project p ON p.ProjectID = r.ProjectID
+        JOIN Freelancer f ON f.FreelancerID = r.FreelancerID
+        WHERE p.ClientID = ?
+          AND r.ProposalStatus = 'Pending'
+          AND p.ProjectStatus = 'Open'
+        ORDER BY r.SubmittedDate DESC, r.ProposalID DESC
+    """, (scope()[1],))
+
+    return render_template(
+        'client_dashboard.html',
+        rows=rows,
+        count=len(rows),
+        pending=sum(
+            r['PendingCount'] for r in rows
+            if r['ProjectStatus'] == 'Open'
+        ),
+        paid=sum(r['TotalPaid'] for r in aa),
+        outstanding=sum(
+            r['OutstandingAmount'] for r in aa
+            if r['AssignmentStatus'] == 'Active'
+        ),
+        latest_proposals=latest_proposals
+    )
 
 def client_my_projects():
     return render_template('client_my_projects.html', rows=projects())
@@ -218,9 +274,95 @@ def update_complaint(complaint_id):
     return redirect(url_for('admin_complaints'))
 
 
+
+def client_post_project():
+    if request.method == 'GET':
+        return render_template('client_post_project.html')
+
+    client_id = session.get('client_id')
+    if not client_id:
+        abort(403)
+
+    title = request.form.get('title', '').strip()
+    description = request.form.get('description', '').strip()
+    service_id = request.form.get('service_id', '').strip()
+    budget_text = request.form.get('budget', '').strip()
+    deadline = request.form.get('deadline', '').strip()
+
+    try:
+        budget = Decimal(budget_text)
+        service_id = int(service_id)
+
+        if not title or len(title) > 150:
+            raise ValueError("Enter a valid project title.")
+        if not description or len(description) > 2000:
+            raise ValueError("Enter a valid description.")
+        if budget <= 0:
+            raise ValueError("Budget must be greater than zero.")
+        if not deadline:
+            raise ValueError("Please select a deadline.")
+
+        if not query_one(
+            "SELECT ServiceID FROM AIService WHERE ServiceID = ?",
+            (service_id,)
+        ):
+            raise ValueError("Please select a valid service.")
+
+        skill_ids = request.form.getlist('req_skill_id[]')
+        levels = request.form.getlist('req_min_proficiency[]')
+
+        if len(skill_ids) != len(levels):
+            raise ValueError("Please check your required skills.")
+
+        result = query_one("""
+            SET NOCOUNT ON;
+            DECLARE @NewProjectID INT;
+            EXEC dbo.sp_PostProject
+                @ClientID = ?,
+                @ServiceID = ?,
+                @Title = ?,
+                @Description = ?,
+                @Budget = ?,
+                @Deadline = ?,
+                @NewProjectID = @NewProjectID OUTPUT;
+            SELECT @NewProjectID AS ProjectID;
+        """, (
+            client_id, service_id, title, description,
+            budget, deadline
+        ))
+
+        if not result or not result.get('ProjectID'):
+            raise DatabaseError("Project ID was not returned.")
+
+        project_id = result['ProjectID']
+
+        for skill_id, level in zip(skill_ids, levels):
+            skill_id = int(skill_id)
+            if level not in ('Beginner', 'Intermediate', 'Advanced', 'Expert'):
+                raise ValueError("Invalid proficiency level.")
+
+            call_proc('dbo.sp_AddProjectRequirement', {
+                'ProjectID': project_id,
+                'SkillID': skill_id,
+                'MinProficiency': level,
+                'Details': None
+            })
+
+        flash('Project posted successfully!', 'success')
+        return redirect(url_for('client_my_projects'))
+
+    except (ValueError, InvalidOperation) as e:
+        flash(str(e), 'error')
+    except DatabaseError as e:
+        flash(str(e), 'error')
+
+    return render_template('client_post_project.html')
+
 def register(app):
     from app.endpoints import PAGES, ACTIONS
+
     views = {
+        'client_post_project': client_post_project,
         'freelancer_assignments': freelancer_assignments,
         'freelancer_payments': freelancer_payments,
         'client_dashboard': client_dashboard,
@@ -243,7 +385,7 @@ def register(app):
     for name, rule, roles, idarg in PAGES:
         if name in views:
             add_route(app, name, rule, views[name], roles=roles, idarg=idarg,
-                      methods=('GET', 'POST') if name in ('assignment_tracking', 'client_complaints', 'freelancer_complaints') else ('GET',))
+                      methods=('GET', 'POST') if name in ('client_post_project', 'assignment_tracking', 'client_complaints', 'freelancer_complaints') else ('GET',))
     for name, rule, roles in ACTIONS:
         if name in actions:
             add_route(app, name, rule, actions[name], roles=roles, methods=('POST',))

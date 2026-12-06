@@ -1,86 +1,168 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+
+{# Converted to a Flask template with AI assistance (Claude). Integration fixes assisted by ChatGPT. Declare in the GenAI declaration. #}
 {% extends 'base.html' %}
 {% set active_page = 'payments' %}
 {% block title %}Payments — AI Freelance Hub{% endblock %}
 {% block page_title %}Payments{% endblock %}
 {% block page_subtitle %}Track earnings received and pending payouts across assignments{% endblock %}
+
 {% block content %}
-      
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Total Received</div>
-        <div class="stat-value" style="color:#166534;">$4,750.00</div>
-        <div class="stat-sub">Cleared to your payout account</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Total Pending</div>
-        <div class="stat-value" style="color:#92400e;">$1,200.00</div>
-        <div class="stat-sub">Awaiting milestone completion</div>
-      </div>
-    </div>
 
-    <div class="card">
-      <div class="table-toolbar">
-        <div class="filter-group">
-          <input type="text" id="flPaySearch" placeholder="Search by project..." style="width:240px;" onkeyup="filterTable('flPaySearch', 'flPayTable')" />
-          <select id="flPayStatus" style="width:170px;" onchange="filterFlPayments()">
-            <option value="">All Statuses</option>
-            <option value="Paid">Paid</option>
-            <option value="Pending">Pending</option>
-            <option value="Failed">Failed</option>
-          </select>
-          <input type="month" id="flPayMonth" style="width:170px;" onchange="filterFlPayments()" />
-        </div>
-      </div>
-
-      <div class="table-responsive">
-        <table id="flPayTable">
-          <thead>
-            <tr>
-              <th>Project</th>
-              <th>Date</th>
-              <th>Amount</th>
-              <th>Method</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr data-status="Paid" data-month="2026-11">
-              <td><strong>Customer Churn Prediction Engine</strong> (Milestone 1)</td>
-              <td>2026-11-20</td>
-              <td><strong>$1,200.00</strong></td>
-              <td>Bank Transfer</td>
-              <td><span class="badge badge-green">Paid</span></td>
-            </tr>
-            <tr data-status="Pending" data-month="2026-12">
-              <td><strong>Customer Churn Prediction Engine</strong> (Final)</td>
-              <td>2026-12-08</td>
-              <td><strong>$1,200.00</strong></td>
-              <td>Escrow Release</td>
-              <td><span class="badge badge-amber">Pending</span></td>
-            </tr>
-            <tr data-status="Paid" data-month="2026-10">
-              <td><strong>Sentiment Analysis API</strong></td>
-              <td>2026-10-19</td>
-              <td><strong>$1,100.00</strong></td>
-              <td>Stripe Connect</td>
-              <td><span class="badge badge-green">Paid</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Received</div>
+    <div class="stat-value" style="color:#166534;">
+      {{ rows | selectattr('PaymentStatus', 'equalto', 'Paid') | sum(attribute='Amount') | money }}
     </div>
+    <div class="stat-sub">Total recorded paid payments</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Total Pending</div>
+    <div class="stat-value" style="color:#92400e;">
+      {{ rows | selectattr('PaymentStatus', 'equalto', 'Pending') | sum(attribute='Amount') | money }}
+    </div>
+    <div class="stat-sub">Payments awaiting processing</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-toolbar">
+    <div class="filter-group">
+
+      <input type="text"
+             id="flPaySearch"
+             placeholder="Search by project..."
+             style="width:240px;"
+             onkeyup="filterFlPayments()" />
+
+      <select id="flPayStatus"
+              style="width:170px;"
+              onchange="filterFlPayments()">
+
+        <option value="">All Statuses</option>
+        <option value="Paid">Paid</option>
+        <option value="Pending">Pending</option>
+        <option value="Failed">Failed</option>
+        <option value="Refunded">Refunded</option>
+
+      </select>
+
+      <input type="month"
+             id="flPayMonth"
+             style="width:170px;"
+             onchange="filterFlPayments()" />
+
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table id="flPayTable">
+
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Date</th>
+          <th>Amount</th>
+          <th>Method</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% for row in rows %}
+
+        <tr data-status="{{ row.PaymentStatus }}"
+            data-month="{{ row.PaymentDate.strftime('%Y-%m') if row.PaymentDate else '' }}">
+
+          <td>
+            <strong>{{ row.ProjectTitle }}</strong>
+          </td>
+
+          <td>{{ row.PaymentDate | date }}</td>
+
+          <td>
+            <strong>{{ row.Amount | money }}</strong>
+          </td>
+
+          <td>{{ row.PaymentMethod }}</td>
+
+          <td>
+
+            {% if row.PaymentStatus == 'Paid' %}
+
+              <span class="badge badge-green">Paid</span>
+
+            {% elif row.PaymentStatus == 'Pending' %}
+
+              <span class="badge badge-amber">Pending</span>
+
+            {% elif row.PaymentStatus == 'Failed' %}
+
+              <span class="badge badge-red">Failed</span>
+
+            {% elif row.PaymentStatus == 'Refunded' %}
+
+              <span class="badge" style="background:#f1f5f9;color:#475569;">
+                Refunded
+              </span>
+
+            {% else %}
+
+              <span class="badge">{{ row.PaymentStatus }}</span>
+
+            {% endif %}
+
+          </td>
+
+        </tr>
+
+        {% else %}
+
+        <tr>
+          <td colspan="5" style="text-align:center;">
+            No payment records found.
+          </td>
+        </tr>
+
+        {% endfor %}
+
+      </tbody>
+
+    </table>
+  </div>
+</div>
+
 {% endblock %}
+
 {% block extra_js %}
-  <script>
+
+<script>
+
 function filterFlPayments() {
-        const st = document.getElementById('flPayStatus').value;
-        const mo = document.getElementById('flPayMonth').value;
-        document.querySelectorAll('#flPayTable tbody tr').forEach(tr => {
-          const m1 = !st || tr.dataset.status === st;
-          const m2 = !mo || tr.dataset.month === mo;
-          tr.style.display = (m1 && m2) ? '' : 'none';
-        });
-      }
-  </script>
+
+  const search = document.getElementById('flPaySearch')
+                         .value.toLowerCase().trim();
+
+  const st = document.getElementById('flPayStatus').value;
+  const mo = document.getElementById('flPayMonth').value;
+
+  document.querySelectorAll('#flPayTable tbody tr[data-status]')
+    .forEach(tr => {
+
+      const project = tr.cells[0].textContent.toLowerCase();
+
+      const m1 = !st || tr.dataset.status === st;
+      const m2 = !mo || tr.dataset.month === mo;
+      const m3 = !search || project.includes(search);
+
+      tr.style.display = (m1 && m2 && m3) ? '' : 'none';
+
+    });
+
+}
+
+</script>
+
 {% endblock %}

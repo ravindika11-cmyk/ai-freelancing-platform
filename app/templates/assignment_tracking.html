@@ -1,168 +1,455 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+{# Created with AI assistance (Claude and ChatGPT). #}
+
 {% extends 'base.html' %}
+
 {% set active_page = 'assignments' if session.get('role') == 'Freelancer' else 'my_projects' %}
-{% block title %}Customer Churn Prediction Engine — AI Freelance Hub{% endblock %}
-{% block page_title %}Customer Churn Prediction Engine{% endblock %}
-{% block page_subtitle %}My projects / Customer Churn Prediction Engine / Assignment Tracking{% endblock %}
-{% block content %}{% set is_freelancer = session.get('role') == 'Freelancer' %}
 
-      
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
-      <div style="display:flex; align-items:center; gap:0.75rem;">
-        
-        <span class="badge badge-amber" id="trackingStatusBadge">In Progress</span>
-      </div>
-      
+{% block title %}
+Assignment Tracking — AI Freelance Hub
+{% endblock %}
+
+{% block page_title %}
+{{ row.ProjectTitle if row else 'Assignment Tracking' }}
+{% endblock %}
+
+{% block page_subtitle %}
+Assignment Tracking
+{% endblock %}
+
+{% block content %}
+
+{% set is_client = session.get('role') == 'Client' %}
+
+{% if not row %}
+
+<div class="card">
+
+    <h2 class="card-title">Your Assignments</h2>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th>Agreed Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in rows %}
+                <tr>
+                    <td>{{ item.ProjectTitle }}</td>
+                    <td>{{ item.AssignmentStatus }}</td>
+                    <td>{{ item.AgreedAmount | money }}</td>
+                    <td>
+                        <a class="btn btn-secondary btn-sm"
+                           href="{{ url_for('assignment_tracking', assignment_id=item.AssignmentID) }}">
+                            View tracking
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No assignments found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 
-    <!-- 4-step progress bar -->
+</div>
+
+{% else %}
+
+{% set status = row.AssignmentStatus %}
+{% set completed = status == 'Completed' %}
+{% set active = status == 'Active' %}
+{% set cancelled = status == 'Cancelled' %}
+
+{% set agreed = row.AgreedAmount | float %}
+{% set paid = row.TotalPaid | float %}
+{% set percentage = ([100, [0, (paid / agreed * 100)] | max] | min) if agreed > 0 else 0 %}
+
+<div style="margin-bottom:1.25rem;">
+
+    <span class="badge {{ 'badge-green' if completed else 'badge-amber' if active else 'badge-grey' }}">
+        {{ status }}
+    </span>
+
+</div>
+
+<div class="card">
+
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; text-align:center;">
+
+        <div style="padding:0.75rem; border-radius:8px; background:#dcfce7; color:#166534;">
+            <div style="font-weight:700;">1. Posted</div>
+            <div style="font-size:0.75rem;">
+                {{ row.PostedDate | date }}
+            </div>
+        </div>
+
+        <div style="padding:0.75rem; border-radius:8px; background:#dcfce7; color:#166534;">
+            <div style="font-weight:700;">2. Assigned</div>
+            <div style="font-size:0.75rem;">
+                {{ row.StartDate | date }}
+            </div>
+        </div>
+
+        <div style="padding:0.75rem; border-radius:8px;
+                    background:{{ '#dcfce7' if completed else '#fef3c7' if active else '#f1f5f9' }};
+                    color:{{ '#166534' if completed else '#92400e' if active else '#64748b' }};">
+
+            <div style="font-weight:700;">3. In Progress</div>
+
+            <div style="font-size:0.75rem;">
+                {{ 'Finished' if completed else 'Active' if active else 'Cancelled' }}
+            </div>
+
+        </div>
+
+        <div style="padding:0.75rem; border-radius:8px;
+                    background:{{ '#dcfce7' if completed else '#f1f5f9' }};
+                    color:{{ '#166534' if completed else '#64748b' }};">
+
+            <div style="font-weight:700;">4. Completed</div>
+
+            <div style="font-size:0.75rem;">
+                {% if completed %}
+                    {{ row.EndDate | date }}
+                {% elif cancelled %}
+                    Cancelled
+                {% else %}
+                    Pending
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--border-color); display:flex; gap:0.75rem; flex-wrap:wrap;">
+
+        {% if is_client and active %}
+
+            {% if row.OutstandingAmount > 0 %}
+
+            <button type="button"
+                    class="btn btn-primary btn-sm"
+                    onclick="openModal('recordPaymentModal')">
+                Record payment
+            </button>
+
+            {% endif %}
+
+            <button type="button"
+                    class="btn btn-success btn-sm"
+                    onclick="confirmPost('Mark assignment completed', 'Confirm that all deliverables have been accepted?', '{{ url_for('assignment_complete', assignment_id=row.AssignmentID) }}')">
+                Mark as completed
+            </button>
+
+        {% endif %}
+
+        <button type="button"
+                class="btn btn-outline-danger btn-sm"
+                onclick="openModal('raiseComplaintModal')">
+            Raise a complaint
+        </button>
+
+        {% if completed %}
+
+        <a href="{{ url_for('client_reviews' if is_client else 'freelancer_reviews') }}"
+           class="btn btn-primary btn-sm">
+            Write a review
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<div style="display:grid; grid-template-columns:1.5fr 1fr; gap:1.5rem;">
+
     <div class="card">
-      <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:1rem; text-align:center;">
-        <div style="padding:0.75rem; border-radius:8px; background:#dcfce7; color:#166534;">
-          <div style="font-weight:700; font-size:0.85rem;">1. Posted</div>
-          <div style="font-size:0.75rem;">2026-11-12</div>
-        </div>
-        <div style="padding:0.75rem; border-radius:8px; background:#dcfce7; color:#166534;">
-          <div style="font-weight:700; font-size:0.85rem;">2. Assigned</div>
-          <div style="font-size:0.75rem;">2026-11-18</div>
-        </div>
-        <div id="step3Box" style="padding:0.75rem; border-radius:8px; background:#fef3c7; color:#92400e;">
-          <div style="font-weight:700; font-size:0.85rem;">3. In Progress</div>
-          <div style="font-size:0.75rem;">Active</div>
-        </div>
-        <div id="step4Box" style="padding:0.75rem; border-radius:8px; background:#f1f5f9; color:#64748b;">
-          <div style="font-weight:700; font-size:0.85rem;">4. Completed</div>
-          <div style="font-size:0.75rem;" id="completedDateText">Pending</div>
-        </div>
-      </div>
 
-      <!-- Action buttons -->
-      <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--border-color); display:flex; gap:0.75rem; flex-wrap:wrap;">
-        <div id="clientActions" style="display:{{ 'none' if is_freelancer else 'flex' }}; gap:0.75rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="openModal('recordPaymentModal')">Record payment</button>
-          <button type="button" class="btn btn-success btn-sm" id="markCompleteBtn"
-            onclick="confirmPost('Mark assignment completed', 'Confirm that all deliverables have been accepted and mark this assignment as Completed?', '{{ url_for("assignment_complete", assignment_id=1) }}')">Mark as completed</button>
-          <button type="button" class="btn btn-outline-danger btn-sm" onclick="openModal('raiseComplaintModal')">Raise a complaint</button>
-        </div>
-
-        <div id="freelancerActions" style="display:{{ 'flex' if is_freelancer else 'none' }}; gap:0.75rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline-danger btn-sm" onclick="openModal('raiseComplaintModal')">Raise a complaint</button>
-          <a href="{{ url_for('freelancer_reviews') }}" class="btn btn-primary btn-sm" id="flReviewBtn" style="display:none;">Write a review</a>
-        </div>
-      </div>
-    </div>
-
-    <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:1.5rem;">
-      <!-- Payments Card -->
-      <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Payments Breakdown</h2>
+            <h2 class="card-title">Payments Breakdown</h2>
         </div>
-        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:1rem; margin-bottom:1rem;">
-          <div>
-            <div style="font-size:0.75rem; color:var(--text-muted);">AGREED</div>
-            <strong style="font-size:1.1rem;">$2,400.00</strong>
-          </div>
-          <div>
-            <div style="font-size:0.75rem; color:var(--text-muted);">PAID</div>
-            <strong style="font-size:1.1rem; color:#166534;" id="paidDisplay">$1,200.00</strong>
-          </div>
-          <div>
-            <div style="font-size:0.75rem; color:var(--text-muted);">OUTSTANDING</div>
-            <strong style="font-size:1.1rem; color:#92400e;" id="outstandingDisplay">$1,200.00</strong>
-          </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1rem;">
+
+            <div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">
+                    AGREED
+                </div>
+                <strong style="font-size:1.1rem;">
+                    {{ row.AgreedAmount | money }}
+                </strong>
+            </div>
+
+            <div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">
+                    PAID
+                </div>
+                <strong style="font-size:1.1rem; color:#166534;">
+                    {{ row.TotalPaid | money }}
+                </strong>
+            </div>
+
+            <div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">
+                    OUTSTANDING
+                </div>
+                <strong style="font-size:1.1rem; color:#92400e;">
+                    {{ row.OutstandingAmount | money }}
+                </strong>
+            </div>
+
         </div>
-        <div class="progress-track" style="margin-bottom:1.25rem;">
-          <div class="progress-fill" id="payProgressBar" style="width:50%;"></div>
+
+        <div class="progress-track" style="margin-bottom:0.5rem;">
+            <div class="progress-fill"
+                 style="width:{{ percentage }}%;">
+            </div>
         </div>
+
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">
+            {{ percentage | round(1) }}% paid
+        </p>
 
         <div class="table-responsive">
-          <table id="paymentHistoryTable">
-            <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr>
-                <td>2026-11-20</td>
-                <td>$1,200.00</td>
-                <td>Bank Transfer</td>
-                <td>TXN-994812</td>
-                <td><span class="badge badge-green">Paid</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
 
-      <!-- Freelancer & Proposals Card -->
-      <div>
+            <table id="paymentHistoryTable">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Reference</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for payment in payments %}
+
+                    <tr>
+
+                        <td>{{ payment.PaymentDate | date }}</td>
+
+                        <td>{{ payment.Amount | money }}</td>
+
+                        <td>{{ payment.PaymentMethod }}</td>
+
+                        <td>{{ payment.TransactionRef or '—' }}</td>
+
+                        <td>
+                            <span class="badge {{ 'badge-green' if payment.PaymentStatus == 'Paid' else 'badge-amber' if payment.PaymentStatus == 'Pending' else 'badge-grey' }}">
+                                {{ payment.PaymentStatus }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" style="text-align:center;">
+                            No payment records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div>
+
         <div class="card">
-          <h3 class="card-title" style="margin-bottom:0.75rem;">Assigned Freelancer</h3>
-          <div style="display:flex; align-items:center; gap:0.75rem;">
-            <div class="user-avatar">NP</div>
-            <div>
-              <strong>Nimal Perera</strong>
-              <div style="font-size:0.8rem; color:var(--text-muted);">★ 4.9 &bull; Sri Lanka</div>
+
+            <h3 class="card-title" style="margin-bottom:0.75rem;">
+                Assigned Freelancer
+            </h3>
+
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+
+                <div class="user-avatar">
+                    {% for word in row.FreelancerName.split()[:2] %}
+                        {{ word[0] | upper }}
+                    {% endfor %}
+                </div>
+
+                <div>
+
+                    <strong>{{ row.FreelancerName }}</strong>
+
+                    <div style="font-size:0.8rem; color:var(--text-muted);">
+                        {{ row.FreelancerCountry or 'Not specified' }}
+                    </div>
+
+                </div>
+
             </div>
-          </div>
+
         </div>
 
         <div class="card">
-          <h3 class="card-title" style="margin-bottom:0.75rem;">Proposals Received (6)</h3>
-          <p style="font-size:0.85rem; color:var(--text-muted);">Accepted bid: <strong>$2,400.00</strong> (10 days). 5 other proposals were declined upon assignment.</p>
+
+            <h3 class="card-title" style="margin-bottom:0.75rem;">
+                Proposals Received ({{ row.ProposalCount }})
+            </h3>
+
+            <p style="font-size:0.85rem; color:var(--text-muted);">
+                Accepted bid:
+                <strong>{{ row.ProposedAmount | money }}</strong>
+            </p>
+
+            <p style="font-size:0.85rem; color:var(--text-muted);">
+                Estimated duration: {{ row.EstimatedDays }} days
+            </p>
+
         </div>
-      </div>
+
+        <div class="card">
+
+            <h3 class="card-title">Client</h3>
+
+            <p>{{ row.ClientName }}</p>
+
+        </div>
+
     </div>
 
-    <!-- Record Payment Modal -->
-    <div class="modal-backdrop" id="recordPaymentModal">
-      <div class="modal-box">
+</div>
+
+{% if is_client and active and row.OutstandingAmount > 0 %}
+
+<div class="modal-backdrop" id="recordPaymentModal">
+
+    <div class="modal-box">
+
         <div class="modal-title">Record Payment</div>
-        {% if form_error %}<div class="alert alert-error" style="font-size:0.8rem;">{{ form_error }}</div>{% endif %}
-        <form method="post">
-          <input type="hidden" name="form_name" value="record_payment" />
-          <div class="form-group">
-            <label>Amount (USD) &mdash; Max outstanding: $<span id="maxOutHint">1200.00</span> <span class="required">*</span></label>
-            <input name="amount" type="number" id="payAmountInput" step="0.01" min="1" required />
-          </div>
-          <div class="form-group">
-            <label>Payment Method <span class="required">*</span></label>
-            <select name="payment_method" id="payMethodInput">
-              <option value="Bank Transfer">Bank Transfer</option>
-              <option value="Credit Card">Credit Card</option>
-              <option value="Online Wallet">Online Wallet</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Reference Number <span class="required">*</span></label>
-            <input name="transaction_ref" type="text" id="payRefInput" placeholder="e.g., TXN-100452" required />
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" onclick="closeModal('recordPaymentModal')">Cancel</button>
-            <button type="submit" class="btn btn-primary">Save Payment</button>
-          </div>
+
+        <form method="post"
+              action="{{ url_for('assignment_tracking', assignment_id=row.AssignmentID) }}">
+
+            <input type="hidden" name="form_name" value="record_payment">
+
+            <div class="form-group">
+
+                <label>
+                    Amount (USD) — Maximum:
+                    {{ row.OutstandingAmount | money }}
+                </label>
+
+                <input name="amount"
+                       type="number"
+                       step="0.01"
+                       min="0.01"
+                       max="{{ row.OutstandingAmount }}"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Payment Method</label>
+
+                <select name="payment_method" required>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Online Wallet">Online Wallet</option>
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Reference Number</label>
+
+                <input name="transaction_ref"
+                       type="text"
+                       maxlength="50"
+                       placeholder="Transaction reference">
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        onclick="closeModal('recordPaymentModal')">
+                    Cancel
+                </button>
+
+                <button type="submit" class="btn btn-primary">
+                    Save Payment
+                </button>
+
+            </div>
+
         </form>
-      </div>
+
     </div>
 
-    <!-- Raise Complaint Modal -->
-    <div class="modal-backdrop" id="raiseComplaintModal">
-      <div class="modal-box">
+</div>
+
+{% endif %}
+
+<div class="modal-backdrop" id="raiseComplaintModal">
+
+    <div class="modal-box">
+
         <div class="modal-title">Raise a Complaint</div>
-        <form method="post">
-          <input type="hidden" name="form_name" value="raise_complaint" />
-          <div class="form-group">
-            <label>Describe the issue <span class="required">*</span></label>
-            <textarea name="description" rows="4" required placeholder="Explain the dispute or delay clearly..."></textarea>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" onclick="closeModal('raiseComplaintModal')">Cancel</button>
-            <button type="submit" class="btn btn-danger">Submit Complaint</button>
-          </div>
+
+        <form method="post"
+              action="{{ url_for('assignment_tracking', assignment_id=row.AssignmentID) }}">
+
+            <input type="hidden" name="form_name" value="raise_complaint">
+
+            <div class="form-group">
+
+                <label>Describe the issue</label>
+
+                <textarea name="description"
+                          rows="4"
+                          maxlength="1000"
+                          required
+                          placeholder="Explain the dispute or delay clearly..."></textarea>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        onclick="closeModal('raiseComplaintModal')">
+                    Cancel
+                </button>
+
+                <button type="submit" class="btn btn-danger">
+                    Submit Complaint
+                </button>
+
+            </div>
+
         </form>
-      </div>
+
     </div>
-{% endblock %}
-{% block extra_js %}
-  <script>
-{% if form_error %}openModal('recordPaymentModal');{% endif %}
-  </script>
+
+</div>
+
+{% endif %}
+
 {% endblock %}
