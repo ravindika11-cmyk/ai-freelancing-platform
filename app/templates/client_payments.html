@@ -1,84 +1,261 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+{# Updated with AI assistance (Claude and ChatGPT).
+Declare in the GenAI declaration. #}
+
 {% extends 'base.html' %}
 {% set active_page = 'payments' %}
+
 {% block title %}Client Payments — AI Freelance Hub{% endblock %}
 {% block page_title %}Client Payments{% endblock %}
-{% block page_subtitle %}All payments made across your projects and remaining balances{% endblock %}
-{% block content %}
-      
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Total Paid</div>
-        <div class="stat-value" style="color:#166534;">$6,800.00</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Total Outstanding</div>
-        <div class="stat-value" style="color:#92400e;">$1,200.00</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="table-toolbar">
-        <div class="filter-group">
-          <input type="text" id="clPaySearch" placeholder="Search payment or reference..." style="width:240px;" onkeyup="filterTable('clPaySearch', 'clPayTable')" />
-          <select id="clPayStatus" style="width:160px;" onchange="filterClPay()">
-            <option value="">All Statuses</option>
-            <option value="Paid">Paid</option>
-            <option value="Pending">Pending</option>
-            <option value="Refunded">Refunded</option>
-          </select>
-          <select id="clPayProject" style="width:220px;" onchange="filterClPay()">
-            <option value="">All Projects</option>
-            <option value="Customer Churn Prediction Engine">Customer Churn Prediction Engine</option>
-            <option value="Automated Invoice Extractor">Automated Invoice Extractor</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="table-responsive">
-        <table id="clPayTable">
-          <thead>
-            <tr>
-              <th>Project</th>
-              <th>Date</th>
-              <th>Amount</th>
-              <th>Method</th>
-              <th>Status</th>
-              <th style="text-align:right;">Tracking</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr data-status="Paid" data-project="Customer Churn Prediction Engine">
-              <td><strong>Customer Churn Prediction Engine</strong></td>
-              <td>2026-11-20</td>
-              <td>$1,200.00</td>
-              <td>Bank Transfer</td>
-              <td><span class="badge badge-green">Paid</span></td>
-              <td class="row-actions"><a href="{{ url_for('assignment_tracking') }}" class="btn btn-secondary btn-sm">Open tracking</a></td>
-            </tr>
-            <tr data-status="Paid" data-project="Automated Invoice Extractor">
-              <td><strong>Automated Invoice Extractor</strong></td>
-              <td>2026-10-16</td>
-              <td>$2,100.00</td>
-              <td>Credit Card</td>
-              <td><span class="badge badge-green">Paid</span></td>
-              <td class="row-actions"><a href="{{ url_for('assignment_tracking') }}" class="btn btn-secondary btn-sm">Open tracking</a></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+{% block page_subtitle %}
+All payments made across your projects and remaining balances
 {% endblock %}
+
+{% block content %}
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-label">Total Paid</div>
+
+        <div class="stat-value" style="color:#166534;">
+            {{ paid|money }}
+        </div>
+
+        <div style="color:#64748b; margin-top:8px;">
+            Recorded paid payments
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Total Outstanding</div>
+
+        <div class="stat-value" style="color:#92400e;">
+            {{ outstanding|money }}
+        </div>
+
+        <div style="color:#64748b; margin-top:8px;">
+            Remaining balance on active assignments
+        </div>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="table-toolbar">
+
+        <div class="filter-group">
+
+            <input
+                type="text"
+                id="clPaySearch"
+                placeholder="Search payment or reference..."
+                style="width:260px;"
+                oninput="filterClPay()"
+            />
+
+            <select
+                id="clPayStatus"
+                style="width:160px;"
+                onchange="filterClPay()"
+            >
+                <option value="">All Statuses</option>
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+                <option value="Failed">Failed</option>
+                <option value="Refunded">Refunded</option>
+            </select>
+
+            <select
+                id="clPayProject"
+                style="width:240px;"
+                onchange="filterClPay()"
+            >
+                <option value="">All Projects</option>
+
+                {% for title in rows
+                    |map(attribute='ProjectTitle')
+                    |unique|sort %}
+
+                    <option value="{{ title }}">
+                        {{ title }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table id="clPayTable">
+
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Reference</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Tracking</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for r in rows %}
+
+                <tr
+                    data-status="{{ r.PaymentStatus }}"
+                    data-project="{{ r.ProjectTitle }}"
+                >
+
+                    <td>
+                        <strong>{{ r.ProjectTitle }}</strong>
+                    </td>
+
+                    <td>{{ r.PaymentDate|date }}</td>
+
+                    <td>
+                        <strong>{{ r.Amount|money }}</strong>
+                    </td>
+
+                    <td>{{ r.PaymentMethod }}</td>
+
+                    <td>{{ r.TransactionRef or '—' }}</td>
+
+                    <td>
+
+                        {% if r.PaymentStatus == 'Paid' %}
+
+                            <span class="badge badge-green">
+                                Paid
+                            </span>
+
+                        {% elif r.PaymentStatus == 'Pending' %}
+
+                            <span class="badge"
+                                  style="background:#fef3c7;color:#92400e;">
+                                Pending
+                            </span>
+
+                        {% elif r.PaymentStatus == 'Failed' %}
+
+                            <span class="badge"
+                                  style="background:#fee2e2;color:#991b1b;">
+                                Failed
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge"
+                                  style="background:#f1f5f9;color:#475569;">
+                                {{ r.PaymentStatus }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td class="row-actions">
+
+                        <a
+                            href="{{ url_for(
+                                'assignment_tracking',
+                                assignment_id=r.AssignmentID
+                            ) }}"
+                            class="btn btn-secondary btn-sm"
+                        >
+                            Open tracking
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7"
+                        style="text-align:center;padding:24px;color:#64748b;">
+                        No payment records found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+                <tr id="noMatchingPayments" style="display:none;">
+                    <td colspan="7"
+                        style="text-align:center;padding:24px;color:#64748b;">
+                        No matching payments found.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
 {% block extra_js %}
-  <script>
+
+<script>
+
 function filterClPay() {
-        const st = document.getElementById('clPayStatus').value;
-        const pr = document.getElementById('clPayProject').value;
-        document.querySelectorAll('#clPayTable tbody tr').forEach(tr => {
-          const m1 = !st || tr.dataset.status === st;
-          const m2 = !pr || tr.dataset.project === pr;
-          tr.style.display = (m1 && m2) ? '' : 'none';
-        });
-      }
-  </script>
+
+    const search = document
+        .getElementById('clPaySearch')
+        .value.trim().toLowerCase();
+
+    const status = document
+        .getElementById('clPayStatus').value;
+
+    const project = document
+        .getElementById('clPayProject').value;
+
+    const rows = document.querySelectorAll(
+        '#clPayTable tbody tr[data-status]'
+    );
+
+    let visible = 0;
+
+    rows.forEach(row => {
+
+        const matchesSearch =
+            row.textContent.toLowerCase().includes(search);
+
+        const matchesStatus =
+            !status || row.dataset.status === status;
+
+        const matchesProject =
+            !project || row.dataset.project === project;
+
+        const show =
+            matchesSearch &&
+            matchesStatus &&
+            matchesProject;
+
+        row.style.display = show ? '' : 'none';
+
+        if (show) visible++;
+
+    });
+
+    document.getElementById(
+        'noMatchingPayments'
+    ).style.display =
+        rows.length > 0 && visible === 0 ? '' : 'none';
+
+}
+
+</script>
+
 {% endblock %}

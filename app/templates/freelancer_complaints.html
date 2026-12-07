@@ -1,73 +1,421 @@
-﻿{# New page: freelancers can raise complaints too (brief: either side). Created with AI assistance (Claude). Declare in the GenAI declaration. #}
+{# Original UI created with Claude assistance.
+   Module E UI refinement assisted by ChatGPT.
+   Declare AI assistance in the GenAI declaration. #}
+
 {% extends 'base.html' %}
 {% set active_page = 'complaints' %}
-{% block title %}Complaints â€” AI Freelance Hub{% endblock %}
-{% block page_title %}Complaints{% endblock %}
-{% block page_subtitle %}Raise a dispute on one of your assignments or track ongoing resolutions{% endblock %}
+
+{% block title %}Complaints — AI Freelance Hub{% endblock %}
+{% block page_title %}My Complaints{% endblock %}
+{% block page_subtitle %}Raise disputes on your assignments and track complaint resolutions{% endblock %}
+
 {% block content %}
-      
-    <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:1.5rem;">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">My Complaints</h2>
-          <select id="clCompFilter" style="width:160px;" onchange="filterClComp()">
-            <option value="">All Statuses</option>
-            <option value="Open">Open</option>
-            <option value="Under Review">Under Review</option>
-            <option value="Resolved">Resolved</option>
-          </select>
-        </div>
-        <div class="table-responsive">
-          <table id="clCompTable">
-            <thead><tr><th>Assignment</th><th>Issue</th><th>Status</th><th>Handled By</th><th>Date</th></tr></thead>
-            <tbody>
-              <tr data-status="Under Review">
-                <td><strong>Customer Churn Prediction Engine</strong></td>
-                <td>Client delayed approval of milestone deliverables</td>
-                <td><span class="badge badge-amber">Under Review</span></td>
-                <td>E. Yeshika</td>
-                <td>2026-11-25</td>
-              </tr>
-              <tr data-status="Resolved">
-                <td><strong>Automated Invoice Extractor</strong></td>
-                <td>Payment reference mismatch</td>
-                <td><span class="badge badge-green">Resolved</span></td>
-                <td>A. Wathsarani</td>
-                <td>2026-10-17</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+
+<div class="stats-grid">
+
+  <div class="stat-card">
+    <div class="stat-label">Total Complaints</div>
+    <div class="stat-value">
+      {{ complaints|length }}
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Open Complaints</div>
+    <div class="stat-value" style="color:#dc2626;">
+      {{ complaints|selectattr('ComplaintStatus', 'equalto', 'Open')|list|length }}
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Under Review</div>
+    <div class="stat-value" style="color:#d97706;">
+      {{ complaints|selectattr('ComplaintStatus', 'equalto', 'Under Review')|list|length }}
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-label">Resolved</div>
+    <div class="stat-value" style="color:#15803d;">
+      {{ complaints|selectattr('ComplaintStatus', 'equalto', 'Resolved')|list|length }}
+    </div>
+  </div>
+
+</div>
+
+
+<div class="complaints-layout">
+
+  <div class="card" style="min-width:0;">
+
+    <div class="card-header">
+      <h2 class="card-title">Complaint History</h2>
+    </div>
+
+    <div class="table-toolbar">
+
+      <div class="filter-group">
+
+        <input
+          type="text"
+          id="compSearch"
+          placeholder="Search complaints..."
+          oninput="filterClComp()"
+          style="width:200px;"
+        >
+
+        <select
+          id="clCompFilter"
+          onchange="filterClComp()"
+          style="width:160px;"
+        >
+          <option value="">All Statuses</option>
+          <option value="Open">Open</option>
+          <option value="Under Review">Under Review</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Closed">Closed</option>
+        </select>
+
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          onclick="resetCompFilter()"
+        >
+          Reset
+        </button>
+
       </div>
 
-      <div class="card">
-        <div class="card-header"><h2 class="card-title">New Complaint</h2></div>
-        <form method="post">
-          <div class="form-group">
-            <label>Choose Assignment <span class="required">*</span></label>
-            <select name="assignment_id" id="compAssignSelect" required>
-    <option value="">Choose an assignment</option>
-    {% for row in rows %}
-    <option value="{{ row.AssignmentID }}">{{ row.ProjectTitle }} (Assignment #{{ row.AssignmentID }})</option>
-    {% endfor %}
-</select>
-          </div>
-          <div class="form-group">
-            <label>Describe the problem <span class="required">*</span></label>
-            <textarea name="description" id="compDescInput" rows="4" required placeholder="Provide details of the issue..."></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary">Submit</button>
-        </form>
-      </div>
     </div>
+
+    <div class="table-responsive">
+
+      <table id="clCompTable">
+
+        <thead>
+          <tr>
+            <th>Assignment</th>
+            <th>Issue</th>
+            <th>Status</th>
+            <th>Date Raised</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          {% for c in complaints %}
+
+          <tr data-status="{{ c.ComplaintStatus }}">
+
+            <td>
+              <strong>{{ c.ProjectTitle }}</strong>
+
+              <div style="
+                color:var(--text-muted);
+                font-size:0.8rem;
+                margin-top:0.3rem;
+              ">
+                Assignment #{{ c.AssignmentID }}
+              </div>
+
+              <div style="
+                color:var(--text-muted);
+                font-size:0.8rem;
+              ">
+                Complaint #{{ c.ComplaintID }}
+              </div>
+            </td>
+
+            <td style="
+              white-space:normal;
+              overflow-wrap:anywhere;
+              min-width:160px;
+            ">
+              {{ c.Description }}
+            </td>
+
+            <td>
+
+              {% if c.ComplaintStatus == 'Open' %}
+
+                <span class="badge badge-red">
+                  Open
+                </span>
+
+              {% elif c.ComplaintStatus == 'Under Review' %}
+
+                <span class="badge badge-amber">
+                  Under Review
+                </span>
+
+              {% elif c.ComplaintStatus == 'Resolved' %}
+
+                <span class="badge badge-green">
+                  Resolved
+                </span>
+
+              {% elif c.ComplaintStatus == 'Closed' %}
+
+                <span class="badge badge-gray">
+                  Closed
+                </span>
+
+              {% else %}
+
+                <span class="badge">
+                  {{ c.ComplaintStatus }}
+                </span>
+
+              {% endif %}
+
+            </td>
+
+            <td>
+              {{ c.DateRaised|date }}
+            </td>
+
+          </tr>
+
+          {% endfor %}
+
+          <tr id="compEmptyRow"
+              {% if complaints %}style="display:none;"{% endif %}>
+
+            <td colspan="4"
+                style="
+                  text-align:center;
+                  padding:2rem;
+                  color:var(--text-muted);
+                ">
+
+              No complaints found.
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+
+  <div>
+
+    <div class="card">
+
+      <div class="card-header">
+        <h2 class="card-title">New Complaint</h2>
+      </div>
+
+      {% if assignments %}
+
+      <form method="post">
+
+        <div class="form-group">
+
+          <label>
+            Choose Assignment
+            <span class="required">*</span>
+          </label>
+
+          <select
+            name="assignment_id"
+            id="compAssignSelect"
+            required
+          >
+
+            <option value="">
+              Choose an assignment
+            </option>
+
+            {% for a in assignments %}
+
+            <option value="{{ a.AssignmentID }}">
+
+              {{ a.ProjectTitle }}
+              (#{{ a.AssignmentID }} - {{ a.AssignmentStatus }})
+
+            </option>
+
+            {% endfor %}
+
+          </select>
+
+        </div>
+
+        <div class="form-group">
+
+          <label>
+            Describe the Problem
+            <span class="required">*</span>
+          </label>
+
+          <textarea
+            name="description"
+            id="compDescInput"
+            rows="6"
+            required
+            placeholder="Provide clear details about the issue you are experiencing..."
+            style="resize:vertical;"
+          ></textarea>
+
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          style="width:100%;"
+        >
+          Submit Complaint
+        </button>
+
+      </form>
+
+      {% else %}
+
+      <div style="
+        text-align:center;
+        padding:1.5rem;
+        color:var(--text-muted);
+      ">
+
+        No assignments available for raising a complaint.
+
+      </div>
+
+      {% endif %}
+
+    </div>
+
+
+    <div class="card">
+
+      <div class="card-header">
+        <h2 class="card-title">Complaint Process</h2>
+      </div>
+
+      <div style="
+        display:flex;
+        flex-direction:column;
+        gap:1rem;
+        font-size:0.85rem;
+      ">
+
+        <div>
+          <span class="badge badge-red">Open</span>
+          <p style="margin-top:0.4rem;color:var(--text-muted);">
+            Your complaint has been submitted.
+          </p>
+        </div>
+
+        <div>
+          <span class="badge badge-amber">Under Review</span>
+          <p style="margin-top:0.4rem;color:var(--text-muted);">
+            The issue is being investigated.
+          </p>
+        </div>
+
+        <div>
+          <span class="badge badge-green">Resolved</span>
+          <p style="margin-top:0.4rem;color:var(--text-muted);">
+            A resolution has been recorded.
+          </p>
+        </div>
+
+        <div>
+          <span class="badge badge-gray">Closed</span>
+          <p style="margin-top:0.4rem;color:var(--text-muted);">
+            The complaint has been closed.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<style>
+
+.complaints-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .complaints-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+
 {% endblock %}
+
+
 {% block extra_js %}
-  <script>
+
+<script>
+
 function filterClComp() {
-        const st = document.getElementById('clCompFilter').value;
-        document.querySelectorAll('#clCompTable tbody tr').forEach(tr => {
-          tr.style.display = (!st || tr.dataset.status === st) ? '' : 'none';
-        });
+
+  const search = document
+    .getElementById('compSearch')
+    .value.trim().toLowerCase();
+
+  const status = document
+    .getElementById('clCompFilter')
+    .value;
+
+  let visible = 0;
+
+  document
+    .querySelectorAll('#clCompTable tbody tr[data-status]')
+    .forEach(row => {
+
+      const matchesSearch =
+        !search ||
+        row.textContent.toLowerCase().includes(search);
+
+      const matchesStatus =
+        !status ||
+        row.dataset.status === status;
+
+      const show = matchesSearch && matchesStatus;
+
+      row.style.display = show ? '' : 'none';
+
+      if (show) {
+        visible++;
       }
-  </script>
+
+    });
+
+  document.getElementById('compEmptyRow').style.display =
+    visible === 0 ? '' : 'none';
+
+}
+
+
+function resetCompFilter() {
+
+  document.getElementById('compSearch').value = '';
+
+  document.getElementById('clCompFilter').value = '';
+
+  filterClComp();
+
+}
+
+</script>
+
 {% endblock %}

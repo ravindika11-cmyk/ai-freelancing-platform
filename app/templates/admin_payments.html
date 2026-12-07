@@ -1,85 +1,316 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+{# AI-assisted template: Claude and ChatGPT. Declare in GenAI declaration. #}
 {% extends 'base.html' %}
 {% set active_page = 'payments' %}
-{% block title %}Platform Payments — AI Freelance Hub{% endblock %}
-{% block page_title %}Platform Payments{% endblock %}
-{% block page_subtitle %}Audit all platform transactions and update pending payment statuses{% endblock %}
-{% block content %}
-      
-    <div class="card">
-      <div class="table-toolbar">
-        <div class="filter-group">
-          <select id="admPayStatus" style="width:170px;" onchange="filterAdmPay()">
-            <option value="">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="Paid">Paid</option>
-            <option value="Failed">Failed</option>
-            <option value="Refunded">Refunded</option>
-          </select>
-          <input type="date" id="admPayDate" style="width:170px;" onchange="filterAdmPay()" />
-        </div>
-      </div>
 
-      <div class="table-responsive">
-        <table id="admPayTable">
-          <thead>
-            <tr>
-              <th>Project</th>
-              <th>Client</th>
-              <th>Freelancer</th>
-              <th>Date</th>
-              <th>Amount</th>
-              <th>Method</th>
-              <th>Status</th>
-              <th style="text-align:right;">Update Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr data-status="Pending" data-date="2026-12-01">
-              <td><strong>Customer Churn Prediction Engine</strong></td>
-              <td>TechNova Solutions</td>
-              <td>Nimal Perera</td>
-              <td>2026-12-01</td>
-              <td><strong>$1,200.00</strong></td>
-              <td>Bank Transfer</td>
-              <td><span class="badge badge-amber" id="ap1-st">Pending</span></td>
-              <td class="row-actions" id="ap1-act">
-                <button type="button" class="btn btn-success btn-sm"
-                  onclick="confirmPost('Update payment status', 'Change payment status to Paid?', '{{ url_for("admin_update_payment", payment_id=1) }}', {status: 'Paid'})">Mark Paid</button>
-                <button type="button" class="btn btn-outline-danger btn-sm"
-                  onclick="confirmPost('Update payment status', 'Change payment status to Failed?', '{{ url_for("admin_update_payment", payment_id=1) }}', {status: 'Failed'})">Failed</button>
-                <button type="button" class="btn btn-secondary btn-sm"
-                  onclick="confirmPost('Update payment status', 'Change payment status to Refunded?', '{{ url_for("admin_update_payment", payment_id=1) }}', {status: 'Refunded'})">Refund</button>
-              </td>
-            </tr>
-            <tr data-status="Paid" data-date="2026-11-20">
-              <td><strong>Customer Churn Prediction Engine</strong></td>
-              <td>TechNova Solutions</td>
-              <td>Nimal Perera</td>
-              <td>2026-11-20</td>
-              <td><strong>$1,200.00</strong></td>
-              <td>Bank Transfer</td>
-              <td><span class="badge badge-green" id="ap2-st">Paid</span></td>
-              <td class="row-actions">
-                <button type="button" class="btn btn-secondary btn-sm"
-                  onclick="confirmPost('Update payment status', 'Change payment status to Refunded?', '{{ url_for("admin_update_payment", payment_id=2) }}', {status: 'Refunded'})">Refund</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+{% block title %}Platform Payments - AI Freelance Hub{% endblock %}
+{% block page_title %}Platform Payments{% endblock %}
+{% block page_subtitle %}Audit all platform transactions and manage payment statuses{% endblock %}
+
+{% block content %}
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-label">Total Transactions</div>
+        <div class="stat-value">
+            {{ rows|length }}
+        </div>
     </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Total Paid</div>
+        <div class="stat-value" style="color:#166534;">
+            {{ rows|selectattr('PaymentStatus','equalto','Paid')|sum(attribute='Amount')|money }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Pending Payments</div>
+        <div class="stat-value" style="color:#92400e;">
+            {{ rows|selectattr('PaymentStatus','equalto','Pending')|sum(attribute='Amount')|money }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Total Refunded</div>
+        <div class="stat-value" style="color:#64748b;">
+            {{ rows|selectattr('PaymentStatus','equalto','Refunded')|sum(attribute='Amount')|money }}
+        </div>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        <h2 class="card-title">Payment Transactions</h2>
+    </div>
+
+    <div class="table-toolbar">
+
+        <div class="filter-group">
+
+            <input
+                type="text"
+                id="admPaySearch"
+                placeholder="Search payments..."
+                style="width:220px;"
+                oninput="filterAdmPay()"
+            />
+
+            <select
+                id="admPayStatus"
+                style="width:160px;"
+                onchange="filterAdmPay()"
+            >
+                <option value="">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Paid">Paid</option>
+                <option value="Failed">Failed</option>
+                <option value="Refunded">Refunded</option>
+            </select>
+
+            <input
+                type="date"
+                id="admPayDate"
+                style="width:170px;"
+                onchange="filterAdmPay()"
+            />
+
+            <button
+                type="button"
+                class="btn btn-secondary"
+                onclick="resetAdmPay()"
+            >
+                Reset
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table id="admPayTable">
+
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Client</th>
+                    <th>Freelancer</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Status</th>
+
+                    {% if session.get('role') == 'Admin' %}
+                    <th style="text-align:right;">
+                        Update Status
+                    </th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for r in rows %}
+
+                <tr
+                    data-status="{{ r.PaymentStatus }}"
+                    data-date="{{ r.PaymentDate|date('%Y-%m-%d') }}"
+                    data-payment="{{ r.PaymentID }}"
+                >
+
+                    <td>
+                        <strong>{{ r.ProjectTitle }}</strong>
+
+                        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">
+                            {{ r.TransactionRef or 'No reference' }}
+                        </div>
+                    </td>
+
+                    <td>{{ r.ClientName }}</td>
+
+                    <td>{{ r.FreelancerName }}</td>
+
+                    <td>{{ r.PaymentDate|date }}</td>
+
+                    <td>
+                        <strong>{{ r.Amount|money }}</strong>
+                    </td>
+
+                    <td>{{ r.PaymentMethod }}</td>
+
+                    <td>
+
+                        {% if r.PaymentStatus == 'Paid' %}
+
+                        <span class="badge badge-green">
+                            Paid
+                        </span>
+
+                        {% elif r.PaymentStatus == 'Pending' %}
+
+                        <span class="badge badge-amber">
+                            Pending
+                        </span>
+
+                        {% elif r.PaymentStatus == 'Failed' %}
+
+                        <span class="badge badge-red">
+                            Failed
+                        </span>
+
+                        {% elif r.PaymentStatus == 'Refunded' %}
+
+                        <span class="badge badge-lavender">
+                            Refunded
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge">
+                            {{ r.PaymentStatus }}
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    {% if session.get('role') == 'Admin' %}
+
+                    <td class="row-actions">
+
+                        {% if r.PaymentStatus == 'Pending' %}
+
+                        <button
+                            type="button"
+                            class="btn btn-success btn-sm"
+                            onclick="confirmPost(
+                                'Update payment status',
+                                'Change this payment status to Paid?',
+                                '{{ url_for('admin_update_payment', payment_id=r.PaymentID) }}',
+                                {status:'Paid'}
+                            )"
+                        >
+                            Mark Paid
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-danger btn-sm"
+                            onclick="confirmPost(
+                                'Update payment status',
+                                'Change this payment status to Failed?',
+                                '{{ url_for('admin_update_payment', payment_id=r.PaymentID) }}',
+                                {status:'Failed'}
+                            )"
+                        >
+                            Failed
+                        </button>
+
+                        {% elif r.PaymentStatus == 'Paid' %}
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary btn-sm"
+                            onclick="confirmPost(
+                                'Refund payment',
+                                'Change this payment status to Refunded?',
+                                '{{ url_for('admin_update_payment', payment_id=r.PaymentID) }}',
+                                {status:'Refunded'}
+                            )"
+                        >
+                            Refund
+                        </button>
+
+                        {% else %}
+
+                        <span style="color:var(--text-muted);font-size:0.8rem;">
+                            No actions
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    {% endif %}
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td
+                        colspan="{{ 8 if session.get('role') == 'Admin' else 7 }}"
+                        style="text-align:center;padding:2rem;color:var(--text-muted);"
+                    >
+                        No payment transactions found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
 {% endblock %}
+
 {% block extra_js %}
-  <script>
+
+<script>
+
 function filterAdmPay() {
-        const st = document.getElementById('admPayStatus').value;
-        const dt = document.getElementById('admPayDate').value;
-        document.querySelectorAll('#admPayTable tbody tr').forEach(tr => {
-          const m1 = !st || tr.dataset.status === st;
-          const m2 = !dt || tr.dataset.date === dt;
-          tr.style.display = (m1 && m2) ? '' : 'none';
-        });
-      }
-  </script>
+
+    const search = document
+        .getElementById('admPaySearch')
+        .value.toLowerCase().trim();
+
+    const status = document
+        .getElementById('admPayStatus').value;
+
+    const date = document
+        .getElementById('admPayDate').value;
+
+    document.querySelectorAll(
+        '#admPayTable tbody tr[data-payment]'
+    ).forEach(function(row) {
+
+        const matchesSearch =
+            !search ||
+            row.textContent.toLowerCase().includes(search) ||
+            row.dataset.payment === search;
+
+        const matchesStatus =
+            !status || row.dataset.status === status;
+
+        const matchesDate =
+            !date || row.dataset.date === date;
+
+        row.style.display =
+            matchesSearch &&
+            matchesStatus &&
+            matchesDate ? '' : 'none';
+
+    });
+
+}
+
+function resetAdmPay() {
+
+    document.getElementById('admPaySearch').value = '';
+    document.getElementById('admPayStatus').value = '';
+    document.getElementById('admPayDate').value = '';
+
+    filterAdmPay();
+
+}
+
+</script>
+
 {% endblock %}

@@ -1,47 +1,313 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+{# Original UI adapted with Claude and ChatGPT assistance. #}
+
 {% extends 'base.html' %}
 {% set active_page = 'reviews' %}
-{% block title %}Reviews — AI Freelance Hub{% endblock %}
-{% block page_title %}Reviews{% endblock %}
-{% block page_subtitle %}Rate freelancers on completed assignments and view feedback written about your organisation{% endblock %}
+
+{% block title %}Client Reviews - AI Freelance Hub{% endblock %}
+{% block page_title %}My Reviews{% endblock %}
+{% block page_subtitle %}Rate freelancers and view feedback received on your completed projects{% endblock %}
+
 {% block content %}
-      
-    <div class="card">
-      <div class="card-header"><h2 class="card-title">Completed Assignments Waiting for Your Review</h2></div>
-      <div id="clPendingRev" style="background:#f8fafc; border:1px solid var(--border-color); border-radius:10px; padding:1.25rem;">
-        <div style="margin-bottom:0.75rem;">
-          <strong>Automated Invoice Extractor</strong> &mdash; Freelancer: <strong>Kavindi Silva</strong>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-label">Average Rating Received</div>
+
+        <div class="stat-value" style="color:#d97706;">
+            {% if reviews_about_me %}
+                {{ "%.2f"|format(
+                    (reviews_about_me|sum(attribute='Rating'))
+                    / (reviews_about_me|length)
+                ) }} / 5.0 &#9733;
+            {% else %}
+                Not rated
+            {% endif %}
         </div>
-        <form method="post">
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Stars (1 to 5) <span class="required">*</span></label>
-              <select name="rating" required>
-                <option value="5">5 ★ — Outstanding</option>
-                <option value="4">4 ★ — Very Good</option>
-                <option value="3">3 ★ — Satisfactory</option>
-                <option value="2">2 ★ — Below Expectations</option>
-                <option value="1">1 ★ — Poor</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Comment <span class="required">*</span></label>
-              <input name="comment" type="text" placeholder="Describe the quality of deliverables and communication..." required />
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary btn-sm">Submit Review</button>
-        </form>
-      </div>
+
+        <div class="stat-sub">
+            Based on {{ reviews_about_me|length }} freelancer reviews
+        </div>
     </div>
 
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
-      <div class="card">
-        <div class="card-header"><h3 class="card-title">Reviews I Wrote</h3></div>
-        <p style="font-size:0.9rem;"><strong>Nimal Perera</strong> (Sentiment Analysis API) &mdash; <span style="color:#d97706;">★★★★★</span><br><span style="color:var(--text-muted); font-size:0.85rem;">"Prompt delivery and well-documented code."</span></p>
-      </div>
-      <div class="card">
-        <div class="card-header"><h3 class="card-title">Reviews Written About Me</h3></div>
-        <p style="font-size:0.9rem;"><strong>From Nimal Perera</strong> &mdash; <span style="color:#d97706;">★★★★★</span><br><span style="color:var(--text-muted); font-size:0.85rem;">"Clear project specification and fast milestone approvals."</span></p>
-      </div>
+    <div class="stat-card">
+        <div class="stat-label">Reviews Written</div>
+
+        <div class="stat-value">
+            {{ reviews_written|length }}
+        </div>
+
+        <div class="stat-sub">
+            Feedback provided to freelancers
+        </div>
     </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Awaiting Your Review</div>
+
+        <div class="stat-value">
+            {{ pending_assignments|length }}
+        </div>
+
+        <div class="stat-sub">
+            Completed assignments ready for feedback
+        </div>
+    </div>
+
+</div>
+
+
+<div class="card">
+
+    <div class="card-header">
+        <h2 class="card-title">
+            Completed Assignments Ready to Review
+        </h2>
+    </div>
+
+    {% for a in pending_assignments %}
+
+    <div style="
+        border:1px solid var(--border-color);
+        border-radius:10px;
+        padding:1.25rem;
+        background:#f8fafc;
+        margin-bottom:1rem;
+    ">
+
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:1rem;
+            flex-wrap:wrap;
+            gap:0.5rem;
+        ">
+
+            <div>
+                <strong>{{ a.ProjectTitle }}</strong>
+
+                <div style="
+                    color:var(--text-muted);
+                    font-size:0.85rem;
+                    margin-top:0.35rem;
+                ">
+                    Freelancer: {{ a.FreelancerName }}
+                    &bull; Assignment #{{ a.AssignmentID }}
+                </div>
+            </div>
+
+            <span class="badge badge-green">
+                Completed
+            </span>
+
+        </div>
+
+        <form method="post">
+
+            <input type="hidden"
+                   name="assignment_id"
+                   value="{{ a.AssignmentID }}">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>
+                        Rating (1 to 5 stars)
+                        <span class="required">*</span>
+                    </label>
+
+                    <select name="rating" required>
+                        <option value="5">5 &#9733; - Excellent</option>
+                        <option value="4">4 &#9733; - Very Good</option>
+                        <option value="3">3 &#9733; - Good</option>
+                        <option value="2">2 &#9733; - Fair</option>
+                        <option value="1">1 &#9733; - Poor</option>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Comment</label>
+
+                    <textarea
+                        name="comment"
+                        rows="3"
+                        maxlength="1000"
+                        placeholder="Share your experience working with this freelancer..."
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary btn-sm">
+                Submit Review
+            </button>
+
+        </form>
+
+    </div>
+
+    {% else %}
+
+    <div style="
+        padding:2rem;
+        text-align:center;
+        border:1px dashed var(--border-color);
+        border-radius:10px;
+        background:#f8fafc;
+    ">
+
+        <div style="
+            font-size:1.8rem;
+            color:#16a34a;
+            margin-bottom:0.5rem;
+        ">
+            &#10003;
+        </div>
+
+        <strong>You're all caught up!</strong>
+
+        <p style="
+            color:var(--text-muted);
+            font-size:0.9rem;
+            margin-top:0.5rem;
+        ">
+            You have no completed assignments awaiting your review.
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<div class="client-review-layout">
+
+    {% for heading, rows, name_field in [
+        ('Reviews I Wrote', reviews_written, 'FreelancerName'),
+        ('Reviews Written About Me', reviews_about_me, 'ReviewerName')
+    ] %}
+
+    <div class="card" style="min-width:0;">
+
+        <div class="card-header">
+
+            <h2 class="card-title">
+                {{ heading }}
+            </h2>
+
+            <span class="badge badge-purple">
+                {{ rows|length }} Reviews
+            </span>
+
+        </div>
+
+        {% for r in rows %}
+
+        <div style="
+            border:1px solid var(--border-color);
+            border-radius:10px;
+            padding:1.25rem;
+            margin-bottom:1rem;
+        ">
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                flex-wrap:wrap;
+                gap:0.5rem;
+            ">
+
+                <strong>{{ r[name_field] }}</strong>
+
+                <span style="
+                    color:#d97706;
+                    font-weight:700;
+                ">
+
+                    {% for i in range(r.Rating|int) %}
+                        &#9733;
+                    {% endfor %}
+
+                    {% for i in range(5 - (r.Rating|int)) %}
+                        &#9734;
+                    {% endfor %}
+
+                    ({{ "%.1f"|format(r.Rating) }})
+
+                </span>
+
+            </div>
+
+            <div style="
+                font-size:0.85rem;
+                color:var(--text-muted);
+                margin-top:0.5rem;
+                margin-bottom:0.75rem;
+            ">
+                Project: {{ r.ProjectTitle }}
+            </div>
+
+            <p style="
+                font-size:0.9rem;
+                line-height:1.6;
+                overflow-wrap:anywhere;
+            ">
+                {% if r.Comment %}
+                    "{{ r.Comment }}"
+                {% else %}
+                    No written feedback provided.
+                {% endif %}
+            </p>
+
+            <div style="
+                color:var(--text-muted);
+                font-size:0.8rem;
+                margin-top:0.75rem;
+            ">
+                {{ r.ReviewDate|date }}
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div style="
+            text-align:center;
+            padding:2rem;
+            color:var(--text-muted);
+        ">
+            No reviews available yet.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<style>
+.client-review-layout {
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:1.5rem;
+    align-items:start;
+}
+
+@media (max-width:1100px) {
+    .client-review-layout {
+        grid-template-columns:1fr;
+    }
+}
+</style>
+
 {% endblock %}

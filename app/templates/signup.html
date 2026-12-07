@@ -9,19 +9,36 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='signup.css') }}">
 </head>
 <body>
-  <div class="split-left">
-    <div style="display:flex; align-items:center; gap:0.65rem; font-weight:800; font-size:1.3rem;">
-      <span class="brand-icon">AI</span>
-      <span>AI Freelance Hub</span>
-    </div>
-    <div>
-      <h2 style="font-size:2rem; font-weight:800; line-height:1.2; margin-bottom:1rem;">Connect with verified AI specialists and enterprise teams.</h2>
-      <p style="color:#94a3b8; font-size:0.95rem;">Post machine learning projects, submit milestone proposals, and record and track payments in one unified hub.</p>
-    </div>
-    <div style="font-size:0.8rem; color:#64748b;">PUSL2019 &mdash; AI Freelance Hub</div>
+<div class="split-left">
+  <div class="signup-brand">
+    <span class="brand-icon">AI</span>
+    <span>AI Freelance Hub</span>
   </div>
 
-  <div class="split-right">
+  <div class="hero-content">
+    <p class="hero-eyebrow">
+      AI-POWERED FREELANCE PLATFORM
+    </p>
+
+    <h2>
+      Hire, Collaborate and Build with
+      <span>AI Talent.</span>
+    </h2>
+
+    <p class="hero-description">
+      A unified platform to post projects, find skilled AI
+      freelancers, manage work and track payments.
+    </p>
+  </div>
+
+  <div class="hero-illustration">
+    <img
+      src="{{ url_for('static', filename='images/signup-hero.png') }}"
+      alt="AI freelance platform illustration"
+    />
+  </div>
+</div>
+      <div class="split-right">
     <div class="signup-container">
       <h1 style="font-size:1.65rem; font-weight:700; margin-bottom:0.35rem;">Create your account</h1>
       <p style="color:var(--text-muted); font-size:0.875rem; margin-bottom:1.25rem;">Select your role below to configure your profile.</p>

@@ -1,94 +1,272 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+
+{# Original Flask template created with AI assistance (Claude).
+   Database integration and UI refinement assisted by ChatGPT. #}
+
 {% extends 'base.html' %}
 {% set active_page = 'my_projects' %}
+
 {% block title %}My projects — AI Freelance Hub{% endblock %}
 {% block page_title %}My projects{% endblock %}
 {% block page_subtitle %}Manage all posted AI projects, proposals, and delivery tracking{% endblock %}
-{% block content %}
-      
-    <div class="card">
-      <div class="table-toolbar">
-        <div class="filter-group">
-          <input type="text" id="clientProjSearch" placeholder="Search projects..." style="width:250px;" onkeyup="filterTable('clientProjSearch', 'clientProjTable')" />
-          <select id="clientProjStatus" style="width:170px;" onchange="filterClientProjects()">
-            <option value="">All Statuses</option>
-            <option value="Open">Open</option>
-            <option value="Assigned">Assigned</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Completed">Completed</option>
-            <option value="Cancelled">Cancelled</option>
-          </select>
-        </div>
-        <a href="{{ url_for('client_post_project') }}" class="btn btn-primary btn-sm">+ Post a project</a>
-      </div>
 
-      <div class="table-responsive">
-        <table id="clientProjTable">
-          <thead>
-            <tr>
-              <th>Title</th>
-              <th>AI Service</th>
-              <th>Budget</th>
-              <th>Deadline</th>
-              <th>Status</th>
-              <th>Proposals</th>
-              <th>Progress</th>
-              <th style="text-align:right;">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr data-status="Open">
-              <td><strong>Enterprise Support LLM Fine-Tuning</strong></td>
-              <td>Custom LLM Fine-Tuning</td>
-              <td>$3,500</td>
-              <td>2026-12-20</td>
-              <td><span class="badge badge-lavender" id="proj-st-1">Open</span></td>
-              <td>4</td>
-              <td style="min-width:110px;"><div class="progress-track"><div class="progress-fill" style="width:25%;"></div></div></td>
-              <td class="row-actions" id="proj-act-1">
-                <a href="{{ url_for('client_project_proposals', project_id=1) }}" class="btn btn-primary btn-sm">View proposals</a>
-                <button type="button" class="btn btn-outline-danger btn-sm"
-                  onclick="confirmPost('Cancel project', 'Are you sure you want to cancel this Open project? This cannot be undone.', '{{ url_for("client_cancel_project", project_id=1) }}')">
-                  Cancel project
-                </button>
-              </td>
-            </tr>
-            <tr data-status="In Progress">
-              <td><strong>Customer Churn Prediction Engine</strong></td>
-              <td>Predictive Analytics</td>
-              <td>$2,400</td>
-              <td>2026-12-08</td>
-              <td><span class="badge badge-amber">In Progress</span></td>
-              <td>6</td>
-              <td style="min-width:110px;"><div class="progress-track"><div class="progress-fill" style="width:75%;"></div></div></td>
-              <td class="row-actions">
-                <a href="{{ url_for('assignment_tracking') }}" class="btn btn-secondary btn-sm">View tracking</a>
-              </td>
-            </tr>
-            <tr data-status="Completed">
-              <td><strong>Automated Invoice Extractor</strong></td>
-              <td>Computer Vision Pipeline</td>
-              <td>$2,100</td>
-              <td>2026-10-15</td>
-              <td><span class="badge badge-green">Completed</span></td>
-              <td>5</td>
-              <td style="min-width:110px;"><div class="progress-track"><div class="progress-fill" style="width:100%;"></div></div></td>
-              <td class="row-actions">
-                <a href="{{ url_for('assignment_tracking') }}" class="btn btn-secondary btn-sm">View tracking</a>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+{% block content %}
+
+<div class="card">
+
+    <div class="table-toolbar">
+        <div class="filter-group">
+
+            <input
+                type="text"
+                id="clientProjSearch"
+                placeholder="Search projects..."
+                style="width:250px;"
+                oninput="filterClientProjects()"
+            />
+
+            <select
+                id="clientProjStatus"
+                style="width:170px;"
+                onchange="filterClientProjects()"
+            >
+                <option value="">All Statuses</option>
+                <option value="Open">Open</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+
+        </div>
+
+        <a href="{{ url_for('client_post_project') }}"
+           class="btn btn-primary btn-sm">
+            + Post a project
+        </a>
     </div>
+
+    <div class="table-responsive">
+
+        <table id="clientProjTable">
+
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>AI Service</th>
+                    <th>Budget</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                    <th>Proposals</th>
+                    <th>Progress</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for r in rows %}
+
+                {% set status = r.ProjectStatus %}
+
+                <tr data-status="{{ status }}">
+
+                    <td>
+                        <strong>{{ r.Title }}</strong>
+                    </td>
+
+                    <td>{{ r.ServiceName }}</td>
+
+                    <td>{{ r.Budget|money }}</td>
+
+                    <td>{{ r.Deadline|date }}</td>
+
+                    <td>
+
+                        {% if status == 'Open' %}
+                            <span class="badge badge-lavender">
+                                Open
+                            </span>
+
+                        {% elif status == 'Assigned' %}
+                            <span class="badge badge-lavender">
+                                Assigned
+                            </span>
+
+                        {% elif status == 'In Progress' %}
+                            <span class="badge badge-amber">
+                                In Progress
+                            </span>
+
+                        {% elif status == 'Completed' %}
+                            <span class="badge badge-green">
+                                Completed
+                            </span>
+
+                        {% else %}
+                            <span class="badge">
+                                {{ status }}
+                            </span>
+                        {% endif %}
+
+                    </td>
+
+                    <td>{{ r.ProposalCount }}</td>
+
+                    <td style="min-width:110px;">
+
+                        {% if status == 'Completed' %}
+
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                     style="width:100%;">
+                                </div>
+                            </div>
+
+                            <small>Completed</small>
+
+                        {% elif status == 'Open' %}
+
+                            <small>Not started</small>
+
+                        {% elif status == 'Assigned' %}
+
+                            <small>Assigned</small>
+
+                        {% elif status == 'In Progress' %}
+
+                            <small>In progress</small>
+
+                        {% else %}
+
+                            <small>Cancelled</small>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td class="row-actions">
+
+                        {% if status == 'Open' %}
+
+                            <a href="{{ url_for(
+                                'client_project_proposals',
+                                project_id=r.ProjectID
+                            ) }}"
+                               class="btn btn-primary btn-sm">
+                                View proposals
+                            </a>
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-danger btn-sm"
+                                onclick="confirmPost(
+                                    'Cancel project',
+                                    'Are you sure you want to cancel this Open project? This cannot be undone.',
+                                    '{{ url_for("client_cancel_project", project_id=r.ProjectID) }}'
+                                )"
+                            >
+                                Cancel project
+                            </button>
+
+                        {% elif r.AssignmentID %}
+
+                            <a href="{{ url_for(
+                                'assignment_tracking',
+                                assignment_id=r.AssignmentID
+                            ) }}"
+                               class="btn btn-secondary btn-sm">
+                                View tracking
+                            </a>
+
+                        {% else %}
+
+                            <span style="color:#64748b;">—</span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8"
+                        style="text-align:center; padding:2rem;">
+                        No projects found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+                <tr id="noMatchingProjects"
+                    style="display:none;">
+                    <td colspan="8"
+                        style="text-align:center; padding:2rem;">
+                        No projects match your filters.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
 {% endblock %}
+
 {% block extra_js %}
-  <script>
+
+<script>
+
 function filterClientProjects() {
-        const st = document.getElementById('clientProjStatus').value;
-        document.querySelectorAll('#clientProjTable tbody tr').forEach(tr => {
-          tr.style.display = (!st || tr.dataset.status === st) ? '' : 'none';
-        });
-      }
-  </script>
+
+    const search = document
+        .getElementById('clientProjSearch')
+        .value
+        .trim()
+        .toLowerCase();
+
+    const status = document
+        .getElementById('clientProjStatus')
+        .value;
+
+    const rows = document.querySelectorAll(
+        '#clientProjTable tbody tr[data-status]'
+    );
+
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+
+        const matchesSearch = row.textContent
+            .toLowerCase()
+            .includes(search);
+
+        const matchesStatus =
+            !status || row.dataset.status === status;
+
+        const visible = matchesSearch && matchesStatus;
+
+        row.style.display = visible ? '' : 'none';
+
+        if (visible) {
+            visibleCount++;
+        }
+
+    });
+
+    document.getElementById(
+        'noMatchingProjects'
+    ).style.display =
+        rows.length > 0 && visibleCount === 0
+        ? ''
+        : 'none';
+
+}
+
+</script>
+
 {% endblock %}

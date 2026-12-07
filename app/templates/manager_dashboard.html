@@ -10,28 +10,28 @@
       <a href="{{ url_for('manager_reports', tab='payments') }}" style="text-decoration:none; color:inherit;">
         <div class="stat-card">
           <div class="stat-label">Revenue Paid</div>
-          <div class="stat-value" style="color:#166534;">$114,500</div>
+          <div class="stat-value" style="color:#166534;">{{ total_revenue|money }}</div>
           <div class="stat-sub">Click to open Payments report &rarr;</div>
         </div>
       </a>
       <a href="{{ url_for('manager_reports', tab='projects') }}" style="text-decoration:none; color:inherit;">
         <div class="stat-card">
           <div class="stat-label">Active Projects</div>
-          <div class="stat-value" style="color:var(--indigo-primary);">19</div>
+          <div class="stat-value" style="color:var(--indigo-primary);">{{ active_projects }}</div>
           <div class="stat-sub">Click to open Projects report &rarr;</div>
         </div>
       </a>
       <a href="{{ url_for('manager_reports', tab='projects') }}" style="text-decoration:none; color:inherit;">
         <div class="stat-card">
           <div class="stat-label">Pending Proposals</div>
-          <div class="stat-value" style="color:#92400e;">42</div>
-          <div class="stat-sub">Across 11 open projects</div>
+          <div class="stat-value" style="color:#92400e;">{{ pending_proposals }}</div>
+          <div class="stat-sub">Pending proposals across the platform</div>
         </div>
       </a>
       <a href="{{ url_for('manager_reports', tab='freelancers') }}" style="text-decoration:none; color:inherit;">
         <div class="stat-card">
           <div class="stat-label">Average Rating</div>
-          <div class="stat-value">4.85 ★</div>
+          <div class="stat-value">{{ '%.2f'|format(average_rating) }} &#9733;</div>
           <div class="stat-sub">Click to open Freelancers report &rarr;</div>
         </div>
       </a>
@@ -41,9 +41,9 @@
       <div class="card" style="margin-bottom:0;">
         <div class="card-header">
           <h2 class="card-title">Revenue by Month</h2>
-          <select id="revMonthFilter" style="width:160px;" onchange="updateRevChart()">
-            <option value="all">Last 6 Months</option>
-            <option value="q4">Q4 2026</option>
+          <select id="revMonthFilter" style="width:240px;" onchange="updateRevChart()">
+            <option value="all">Latest 6 recorded months</option>
+            <option value="q4">Latest 3 recorded months</option>
           </select>
         </div>
         <canvas id="revenueBarChart" height="140"></canvas>
@@ -72,12 +72,18 @@
         </div>
         <div class="table-responsive">
           <table>
-            <thead><tr><th>Freelancer</th><th>Rating</th><th>Completed</th></tr></thead>
+            <thead><tr><th>Freelancer</th><th>Rating</th><th>Reviews</th></tr></thead>
             <tbody>
-              <tr><td><strong>Nimal Perera</strong></td><td>4.9 ★</td><td>14</td></tr>
-              <tr><td><strong>Kavindi Silva</strong></td><td>4.8 ★</td><td>9</td></tr>
-              <tr><td><strong>Ravindu Fernando</strong></td><td>4.7 ★</td><td>7</td></tr>
-            </tbody>
+    {% for f in top_freelancers %}
+    <tr>
+      <td><strong>{{ f.FreelancerName }}</strong></td>
+      <td>{{ '%.2f'|format(f.AverageRating) }} &#9733;</td>
+      <td>{{ f.ReviewCount }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">No ratings available.</td></tr>
+    {% endfor %}
+    </tbody>
           </table>
         </div>
       </div>
@@ -91,9 +97,20 @@
           <table>
             <thead><tr><th>ID</th><th>Project</th><th>Status</th></tr></thead>
             <tbody>
-              <tr><td>#CMP-104</td><td>Enterprise LLM</td><td><span class="badge badge-lavender">Open</span></td></tr>
-              <tr><td>#CMP-103</td><td>Customer Churn Engine</td><td><span class="badge badge-amber">Under Review</span></td></tr>
-            </tbody>
+    {% for c in open_complaints %}
+    <tr>
+      <td>#CMP-{{ c.ComplaintID }}</td>
+      <td>{{ c.ProjectTitle }}</td>
+      <td>
+        <span class="badge badge-amber">
+          {{ c.ComplaintStatus }}
+        </span>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">No unresolved complaints.</td></tr>
+    {% endfor %}
+    </tbody>
           </table>
         </div>
       </div>
@@ -105,12 +122,12 @@
   <script>window.Chart || document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');</script>
   <script>
     /* The route passes these lists from the database views. The values after "default" are only sample data for previewing. */
-    const revLabels   = {{ rev_labels   | default(['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']) | tojson }};
-    const revValues   = {{ rev_values   | default([14200, 16800, 15900, 21400, 24800, 21400]) | tojson }};
-    const statusLabels = {{ status_labels | default(['Open', 'Assigned', 'In Progress', 'Completed', 'Cancelled']) | tojson }};
-    const statusCounts = {{ status_counts | default([11, 4, 8, 24, 3]) | tojson }};
-    const topNames    = {{ top_names    | default(['Nimal Perera', 'Kavindi Silva', 'Ravindu Fernando']) | tojson }};
-    const topRatings  = {{ top_ratings  | default([4.9, 4.8, 4.7]) | tojson }};
+    const revLabels = {{ rev_labels | tojson }};
+    const revValues = {{ rev_values | tojson }};
+    const statusLabels = {{ status_labels | tojson }};
+    const statusCounts = {{ status_counts | tojson }};
+    const topNames = {{ top_names | tojson }};
+    const topRatings = {{ top_ratings | tojson }};
 
     const revChart = new Chart(document.getElementById('revenueBarChart').getContext('2d'), {
       type: 'bar',

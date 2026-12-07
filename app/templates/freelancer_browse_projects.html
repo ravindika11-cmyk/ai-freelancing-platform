@@ -1,15 +1,289 @@
+
+{# Original Flask template assisted by Claude; UI integration assisted by ChatGPT. Declare in the GenAI declaration. #}
+
 {% extends 'base.html' %}
 {% set active_page = 'browse' %}
+
+{% block title %}Browse projects — AI Freelance Hub{% endblock %}
+
 {% block page_title %}Browse projects{% endblock %}
-{% block page_subtitle %}{{ rows|length }} open projects{% endblock %}
+
+{% block page_subtitle %}
+{{ rows|length }} open projects available
+{% endblock %}
+
 {% block content %}
+
+<style>
+    .browse-filters {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        width: 100%;
+    }
+
+    .browse-filters input,
+    .browse-filters select {
+        height: 40px;
+        padding: 0.6rem 0.8rem;
+        border: 1px solid var(--border-color, #dce3ed);
+        border-radius: 8px;
+        background: #ffffff;
+        font-family: inherit;
+        font-size: 0.875rem;
+        color: inherit;
+    }
+
+    .browse-filters input {
+        flex: 1;
+        min-width: 220px;
+        max-width: 300px;
+    }
+
+    .browse-filters select {
+        width: auto;
+        max-width: 230px;
+    }
+
+    .browse-filters input:focus,
+    .browse-filters select:focus {
+        outline: none;
+        border-color: var(--indigo-primary, #4f46e5);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .browse-filters .btn {
+        min-height: 40px;
+    }
+
+    .project-service {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+
+    #browseTable td {
+        vertical-align: middle;
+    }
+
+    @media (max-width: 768px) {
+        .browse-filters input,
+        .browse-filters select {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            flex: auto;
+        }
+    }
+</style>
+
 <div class="card">
-<form method="get" class="filter-group">
-<input name="q" value="{{ q }}" placeholder="Search title, client or service">
-<select name="service"><option value="">All services</option>
-{% for s in services %}<option {% if service == s.ServiceName %}selected{% endif %}>{{ s.ServiceName }}</option>{% endfor %}</select>
-<button class="btn btn-primary">Search</button></form>
-<div class="table-responsive"><table><thead><tr><th>Project</th><th>Client</th><th>Service</th><th>Budget</th><th>Deadline</th><th>Proposals</th></tr></thead><tbody>
-{% for p in rows %}<tr><td><a href="{{ url_for('freelancer_project_details', project_id=p.ProjectID) }}">{{ p.Title }}</a></td><td>{{ p.ClientName }}</td><td>{{ p.ServiceName }}</td><td>{{ p.Budget|money }}</td><td>{{ p.Deadline|date }}</td><td>{{ p.ProposalCount }}</td></tr>{% else %}<tr><td colspan="6">No matching projects.</td></tr>{% endfor %}
-</tbody></table></div></div>
+
+    <div class="table-toolbar">
+
+        <form method="get"
+              class="filter-group browse-filters">
+
+            <input
+                type="text"
+                id="browseSearch"
+                name="q"
+                value="{{ q or '' }}"
+                placeholder="Search by title, client, or service..."
+            />
+
+            <select id="serviceFilter" name="service">
+
+                <option value="">All AI Services</option>
+
+                {% for s in services %}
+
+                <option
+                    value="{{ s.ServiceName }}"
+                    {% if service == s.ServiceName %}selected{% endif %}
+                >
+                    {{ s.ServiceName }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <select id="budgetFilter"
+                    onchange="filterBudget()">
+
+                <option value="">All Budget Ranges</option>
+
+                <option value="low">
+                    Under $1,000
+                </option>
+
+                <option value="mid">
+                    $1,000 – $3,000
+                </option>
+
+                <option value="high">
+                    Over $3,000
+                </option>
+
+            </select>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Search
+            </button>
+
+            <a href="{{ url_for('freelancer_browse_projects') }}"
+               class="btn btn-secondary">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table id="browseTable">
+
+            <thead>
+                <tr>
+                    <th>Project &amp; AI Service</th>
+                    <th>Client</th>
+                    <th>Budget</th>
+                    <th>Deadline</th>
+                    <th>Proposals</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for p in rows %}
+
+                <tr class="project-row"
+                    data-budget="{{ p.Budget }}">
+
+                    <td>
+
+                        <strong>{{ p.Title }}</strong>
+
+                        <span class="project-service">
+                            Service: {{ p.ServiceName }}
+                        </span>
+
+                    </td>
+
+                    <td>
+                        {{ p.ClientName }}
+                    </td>
+
+                    <td>
+                        <strong>{{ p.Budget|money }}</strong>
+                    </td>
+
+                    <td>
+                        {{ p.Deadline|date }}
+                    </td>
+
+                    <td>
+                        {{ p.ProposalCount }}
+                        {{ 'proposal' if p.ProposalCount == 1 else 'proposals' }}
+                    </td>
+
+                    <td>
+                        <span class="badge badge-lavender">
+                            Open
+                        </span>
+                    </td>
+
+                    <td class="row-actions"
+                        style="text-align:right;">
+
+                        <a href="{{ url_for('freelancer_project_details', project_id=p.ProjectID) }}"
+                           class="btn btn-primary btn-sm">
+
+                            View
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                <tr id="noProjectsRow"
+                    {% if rows %}style="display:none;"{% endif %}>
+
+                    <td colspan="7"
+                        style="text-align:center; padding:2rem; color:var(--text-muted);">
+
+                        No matching projects found.
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+    function filterBudget() {
+
+        const budgetRange =
+            document.getElementById('budgetFilter').value;
+
+        const projectRows =
+            document.querySelectorAll('#browseTable .project-row');
+
+        let visibleCount = 0;
+
+        projectRows.forEach(row => {
+
+            const budget = parseFloat(row.dataset.budget);
+
+            let matches = true;
+
+            if (budgetRange === 'low') {
+                matches = budget < 1000;
+            }
+
+            if (budgetRange === 'mid') {
+                matches = budget >= 1000 && budget <= 3000;
+            }
+
+            if (budgetRange === 'high') {
+                matches = budget > 3000;
+            }
+
+            row.style.display = matches ? '' : 'none';
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        document.getElementById('noProjectsRow').style.display =
+            visibleCount === 0 ? '' : 'none';
+
+    }
+
+</script>
+
 {% endblock %}

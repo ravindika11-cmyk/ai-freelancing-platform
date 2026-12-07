@@ -1,62 +1,160 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
+
+{# Flask template updated with AI assistance (Claude and ChatGPT). #}
 {% extends 'base.html' %}
 {% set active_page = 'my_projects' %}
-{% block title %}Proposals for: Enterprise Support LLM Fine-Tuning — AI Freelance Hub{% endblock %}
-{% block page_title %}Proposals for: Enterprise Support LLM Fine-Tuning{% endblock %}
-{% block page_subtitle %}Review proposals and select a freelancer to assign this project{% endblock %}
+
+{% block title %}Project Proposals — AI Freelance Hub{% endblock %}
+
+{% block page_title %}Proposals for: {{ project.Title }}{% endblock %}
+
+{% block page_subtitle %}
+Review proposals and select a freelancer to assign this project
+{% endblock %}
+
 {% block content %}
-      
-    <div style="margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center;">
-      <a href="{{ url_for('client_my_projects') }}" class="btn btn-secondary btn-sm">&larr; Back to my projects</a>
-      <div>Project Status: <span class="badge badge-lavender" id="projectHeaderStatus">Open</span></div>
+
+<div style="margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+
+    <a href="{{ url_for('client_my_projects') }}"
+       class="btn btn-secondary btn-sm">
+        &larr; Back to my projects
+    </a>
+
+    <div>
+        Project Status:
+
+        {% if project.ProjectStatus == 'Open' %}
+            <span class="badge badge-lavender">Open</span>
+        {% elif project.ProjectStatus == 'Completed' %}
+            <span class="badge badge-green">Completed</span>
+        {% elif project.ProjectStatus in ['Assigned', 'In Progress'] %}
+            <span class="badge badge-amber">
+                {{ project.ProjectStatus }}
+            </span>
+        {% else %}
+            <span class="badge">
+                {{ project.ProjectStatus }}
+            </span>
+        {% endif %}
     </div>
 
-    <div class="card">
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Freelancer &amp; Rating</th>
-              <th>Bid Amount</th>
-              <th>Est. Days</th>
-              <th>Cover Letter</th>
-              <th>Status</th>
-              <th style="text-align:right;">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                <strong>Nimal Perera</strong><br>
-                <span style="font-size:0.8rem; color:#d97706;">★ 4.9 (14 reviews)</span>
-              </td>
-              <td><strong>$3,200.00</strong></td>
-              <td>14 days</td>
-              <td style="max-width:340px; font-size:0.85rem;">I have fine-tuned Llama-3 8B and Mistral models using QLoRA on 50k+ support tickets with automated Rouge/BLEU evaluation.</td>
-              <td><span class="badge badge-amber" id="p1-status">Pending</span></td>
-              <td class="row-actions">
-                <a href="{{ url_for('freelancer_profile') }}" class="btn btn-secondary btn-sm">View profile</a>
-                <button type="button" class="btn btn-primary btn-sm" id="p1-accept"
-                  onclick="confirmPost('Accept proposal', 'Accepting Nimal Perera\'s proposal will assign this project to them and automatically reject all other pending proposals. Continue?', '{{ url_for("client_accept_proposal", proposal_id=1) }}')">Accept</button>
-              </td>
-            </tr>
-            <tr>
-              <td>
-                <strong>Kavindi Silva</strong><br>
-                <span style="font-size:0.8rem; color:#d97706;">★ 4.8 (9 reviews)</span>
-              </td>
-              <td><strong>$3,450.00</strong></td>
-              <td>12 days</td>
-              <td style="max-width:340px; font-size:0.85rem;">Experienced NLP engineer offering full dataset sanitization, LoRA training, and vLLM Docker deployment.</td>
-              <td><span class="badge badge-amber" id="p2-status">Pending</span></td>
-              <td class="row-actions">
-                <a href="{{ url_for('freelancer_profile') }}" class="btn btn-secondary btn-sm">View profile</a>
-                <button type="button" class="btn btn-primary btn-sm" id="p2-accept"
-                  onclick="confirmPost('Accept proposal', 'Accepting Kavindi Silva\'s proposal will automatically reject all other pending proposals. Continue?', '{{ url_for("client_accept_proposal", proposal_id=2) }}')">Accept</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        <h2 class="card-title">Received Proposals</h2>
+
+        <span style="color:#64748b; font-size:0.875rem;">
+            {{ rows|length }} proposals
+        </span>
     </div>
+
+    <div class="table-responsive">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Freelancer</th>
+                    <th>Bid Amount</th>
+                    <th>Est. Days</th>
+                    <th>Cover Letter</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for r in rows %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ r.FreelancerName }}</strong>
+                    </td>
+
+                    <td>
+                        <strong>{{ r.ProposedAmount|money }}</strong>
+                    </td>
+
+                    <td>{{ r.EstimatedDays }} days</td>
+
+                    <td style="max-width:340px; font-size:0.85rem; white-space:normal; overflow-wrap:anywhere;">
+                        {{ r.CoverLetter or 'No cover letter provided.' }}
+                    </td>
+
+                    <td>
+
+                        {% if r.ProposalStatus == 'Pending' %}
+                            <span class="badge badge-amber">Pending</span>
+
+                        {% elif r.ProposalStatus == 'Accepted' %}
+                            <span class="badge badge-green">Accepted</span>
+
+                        {% elif r.ProposalStatus == 'Rejected' %}
+                            <span class="badge badge-red">Rejected</span>
+
+                        {% elif r.ProposalStatus == 'Withdrawn' %}
+                            <span class="badge">Withdrawn</span>
+
+                        {% else %}
+                            <span class="badge">
+                                {{ r.ProposalStatus }}
+                            </span>
+                        {% endif %}
+
+                    </td>
+
+                    <td class="row-actions">
+
+                        {% if project.ProjectStatus == 'Open'
+                              and r.ProposalStatus == 'Pending' %}
+
+                            <button
+                                type="button"
+                                class="btn btn-primary btn-sm"
+                                data-action="{{ url_for('client_accept_proposal', proposal_id=r.ProposalID) }}"
+                                onclick="confirmPost(
+                                    'Accept proposal',
+                                    'Accepting this proposal will assign the project to this freelancer. Continue?',
+                                    this.dataset.action
+                                )">
+                                Accept
+                            </button>
+
+                        {% elif r.ProposalStatus == 'Accepted' %}
+
+                            <span style="color:#15803d; font-size:0.85rem;">
+                                Selected
+                            </span>
+
+                        {% else %}
+
+                            <span style="color:#94a3b8;">—</span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6"
+                        style="text-align:center; padding:2rem; color:#64748b;">
+                        No proposals have been received for this project yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
 {% endblock %}
