@@ -1,177 +1,163 @@
-{# Converted to a Flask template with AI assistance (Claude). Declare in the GenAI declaration. #}
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% block title %}Manager Reports{% endblock %}
 {% set active_page = 'reports' %}
-{% block title %}Analytical Reports — AI Freelance Hub{% endblock %}
 {% block page_title %}Analytical Reports{% endblock %}
-{% block page_subtitle %}Multi-dimensional analytics across projects, freelancers, clients, services, and payments{% endblock %}
+{% block page_subtitle %}Explore platform revenue and freelancer performance{% endblock %}
 {% block content %}
-      
-    <div class="tabs">
-      <button type="button" class="tab-btn active" onclick="switchReportTab('Projects', this)">Projects</button>
-      <button type="button" class="tab-btn" onclick="switchReportTab('Freelancers', this)">Freelancers</button>
-      <button type="button" class="tab-btn" onclick="switchReportTab('Clients', this)">Clients</button>
-      <button type="button" class="tab-btn" onclick="switchReportTab('Services', this)">Services</button>
-      <button type="button" class="tab-btn" onclick="switchReportTab('Payments', this)">Payments</button>
+
+<div class="stats-grid" style="margin-bottom:1.5rem;">
+
+    <div class="stat-card">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value" style="color:#166534;">
+            {{ monthly_revenue|sum(attribute='TotalRevenue')|money }}
+        </div>
+        <div class="stat-sub">Successfully paid transactions</div>
     </div>
 
-    <div class="card">
-      <div class="table-toolbar">
-        <div class="filter-group">
-          <input type="text" id="repSearch" placeholder="Search records..." style="width:220px;" onkeyup="filterTable('repSearch', 'repTable')" />
-          <input type="date" id="repFrom" name="date_from" value="{{ date_from | default('2026-07-01') }}" style="width:150px;" onchange="applyDates()" />
-          <span style="color:var(--text-muted);">to</span>
-          <input type="date" id="repTo" name="date_to" value="{{ date_to | default('2026-12-01') }}" style="width:150px;" onchange="applyDates()" />
-          <select id="repSort" style="width:160px;" onchange="sortReport()">
-            <option value="value">Sort: Value High-Low</option>
-            <option value="count">Sort: Count High-Low</option>
-          </select>
+    <div class="stat-card">
+        <div class="stat-label">Paid Transactions</div>
+        <div class="stat-value" style="color:#7045db;">
+            {{ monthly_revenue|sum(attribute='PaymentCount') }}
         </div>
-        <div style="display:flex; gap:0.5rem;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Print</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="exportReportCSV()">Export CSV</button>
-        </div>
-      </div>
-
-      <div class="stats-grid" id="repSummaryCards">
-        <div class="stat-card"><div class="stat-label">Total Projects</div><div class="stat-value">46</div></div>
-        <div class="stat-card"><div class="stat-label">Completion Rate</div><div class="stat-value" style="color:#166534;">82.6%</div></div>
-        <div class="stat-card"><div class="stat-label">Avg Project Budget</div><div class="stat-value">$2,490</div></div>
-      </div>
-
-      <div style="margin-bottom:1.5rem; max-height:220px;">
-        <canvas id="reportTrendChart" height="80"></canvas>
-      </div>
-
-      <div class="table-responsive">
-        <table id="repTable">
-          <thead id="repThead">
-            <tr><th>Status</th><th>Project Count</th><th>Total Budget</th><th>Share (%)</th></tr>
-          </thead>
-          <tbody id="repTbody">
-            <tr><td><strong>Completed</strong></td><td>24</td><td>$61,200.00</td><td>52.2%</td></tr>
-            <tr><td><strong>Open</strong></td><td>11</td><td>$27,500.00</td><td>23.9%</td></tr>
-            <tr><td><strong>In Progress</strong></td><td>8</td><td>$20,800.00</td><td>17.4%</td></tr>
-            <tr><td><strong>Cancelled</strong></td><td>3</td><td>$5,000.00</td><td>6.5%</td></tr>
-          </tbody>
-        </table>
-      </div>
+        <div class="stat-sub">Total successful payments</div>
     </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Recorded Months</div>
+        <div class="stat-value" style="color:#7045db;">
+            {{ monthly_revenue|length }}
+        </div>
+        <div class="stat-sub">Months with paid revenue</div>
+    </div>
+
+</div>
+
+<div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-header">
+        <h2 class="card-title">Monthly Revenue Trend</h2>
+    </div>
+
+    <div style="height:260px;padding:10px;">
+        <canvas id="monthlyRevenueTrend"></canvas>
+    </div>
+</div>
+
+
+<div class="card">
+  <div class="card-header"><h2 class="card-title">Monthly Revenue Report</h2></div>
+  <div class="card-body">
+    <table id="repTable" class="table">
+      <thead>
+        <tr>
+          <th>Year</th>
+          <th>Month</th>
+          <th>Total Revenue</th>
+          <th>Payments</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in monthly_revenue %}
+        <tr>
+          <td>{{ row.PaymentYear }}</td>
+          <td>{{ row.PaymentMonth }}</td>
+          <td>{{ row.TotalRevenue|money }}</td>
+          <td>{{ row.PaymentCount }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">No revenue records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Freelancer Ratings Summary</h3></div>
+  <div class="card-body">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Freelancer</th>
+          <th>Country</th>
+          <th>Reviews</th>
+          <th>Average Rating</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in freelancer_ratings %}
+        <tr>
+          <td>{{ f.FreelancerName }}</td>
+          <td>{{ f.Country or 'N/A' }}</td>
+          <td>{{ f.ReviewCount or 0 }}</td>
+          <td>{{ f.AverageRating if f.AverageRating is not none else 'N/A' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">No freelancer ratings found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}
+
 {% block extra_js %}
-  <!-- Chart.js: local copy first (app/static/chart.umd.min.js), internet copy only if the local file is missing -->
-  <script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
-  <script>window.Chart || document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');</script>
-  <script>
-const repChart = new Chart(document.getElementById('reportTrendChart').getContext('2d'), {
-        type: 'line',
-        data: {
-          labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-          datasets: [{
-            label: 'Trend Metric',
-            data: [6, 8, 7, 9, 10, 6],
-            borderColor: '#4f46e5',
-            backgroundColor: 'rgba(79,70,229,0.1)',
-            fill: true,
-            tension: 0.3
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
 
-      {% if report_data is defined %}
-      const reportData = {{ report_data | tojson }};
-      {% else %}
-      /* sample data for previewing only; the route passes report_data from the database views */
-      const reportData = {
-        Projects: {
-          cards: [['Total Projects', '46'], ['Completion Rate', '82.6%'], ['Avg Budget', '$2,490']],
-          head: '<tr><th>Status</th><th>Project Count</th><th>Total Budget</th><th>Share (%)</th></tr>',
-          body: '<tr><td><strong>Completed</strong></td><td>24</td><td>$61,200.00</td><td>52.2%</td></tr><tr><td><strong>Open</strong></td><td>11</td><td>$27,500.00</td><td>23.9%</td></tr><tr><td><strong>In Progress</strong></td><td>8</td><td>$20,800.00</td><td>17.4%</td></tr>',
-          trend: [6, 8, 7, 9, 10, 6]
-        },
-        Freelancers: {
-          cards: [['Active Freelancers', '48'], ['Avg Rating', '4.85 ★'], ['Top Earner', '$18,400']],
-          head: '<tr><th>Freelancer</th><th>Completed</th><th>Avg Rating</th><th>Total Earned</th></tr>',
-          body: '<tr><td><strong>Nimal Perera</strong></td><td>14</td><td>4.9 ★</td><td>$18,400.00</td></tr><tr><td><strong>Kavindi Silva</strong></td><td>9</td><td>4.8 ★</td><td>$12,900.00</td></tr>',
-          trend: [12, 18, 25, 34, 42, 48]
-        },
-        Clients: {
-          cards: [['Active Clients', '31'], ['Repeat Hire Rate', '64%'], ['Total Spend', '$114,500']],
-          head: '<tr><th>Client</th><th>Projects Posted</th><th>Total Paid</th><th>Outstanding</th></tr>',
-          body: '<tr><td><strong>TechNova Solutions</strong></td><td>5</td><td>$6,800.00</td><td>$1,200.00</td></tr><tr><td><strong>FinPulse Analytics</strong></td><td>4</td><td>$9,400.00</td><td>$0.00</td></tr>',
-          trend: [8, 12, 17, 22, 27, 31]
-        },
-        Services: {
-          cards: [['Active Services', '8'], ['Top Service', 'RAG Chatbot'], ['Total Demand', '46 Projects']],
-          head: '<tr><th>AI Service</th><th>Category</th><th>Projects</th><th>Total Budget</th></tr>',
-          body: '<tr><td><strong>RAG Chatbot</strong></td><td>Generative AI</td><td>22</td><td>$38,500.00</td></tr><tr><td><strong>Custom LLM Fine-Tuning</strong></td><td>Generative AI</td><td>14</td><td>$44,800.00</td></tr>',
-          trend: [5, 7, 6, 10, 11, 7]
-        },
-        Payments: {
-          cards: [['Total Paid', '$114,500'], ['Pending Payments', '$8,400'], ['Refunded', '$1,100']],
-          head: '<tr><th>Month</th><th>Transactions</th><th>Paid Volume</th><th>Pending</th></tr>',
-          body: '<tr><td><strong>2026-11</strong></td><td>14</td><td>$24,800.00</td><td>$2,400.00</td></tr><tr><td><strong>2026-10</strong></td><td>12</td><td>$21,400.00</td><td>$0.00</td></tr>',
-          trend: [14200, 16800, 15900, 21400, 24800, 21400]
+<script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+
+<script>
+const revenueLabels = [
+    {% for row in monthly_revenue|reverse %}
+    "{{ row.PaymentYear }}-{{ '%02d'|format(row.PaymentMonth) }}",
+    {% endfor %}
+];
+
+const revenueValues = [
+    {% for row in monthly_revenue|reverse %}
+    {{ row.TotalRevenue|float }},
+    {% endfor %}
+];
+
+if (window.Chart) {
+    new Chart(
+        document.getElementById('monthlyRevenueTrend'),
+        {
+            type: 'line',
+            data: {
+                labels: revenueLabels,
+                datasets: [{
+                    label: 'Revenue ($)',
+                    data: revenueValues,
+                    borderColor: '#7952d9',
+                    backgroundColor: 'rgba(121,82,217,0.12)',
+                    fill: true,
+                    tension: 0.3,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#7952d9'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: value =>
+                                '$' + value.toLocaleString()
+                        }
+                    }
+                }
+            }
         }
-      };
-      {% endif %}
-      /* Sort the rows on screen. "count" uses the first column that is a plain number (no $ or %),
-         "value" uses the first column that holds a $ amount. */
-      function sortReport() {
-        const mode = document.getElementById('repSort').value;
-        const body = document.getElementById('repTbody');
-        const rows = Array.from(body.rows);
-        if (!rows.length) return;
-        const num = t => parseFloat(t.replace(/[^0-9.\-]/g, '')) || 0;
-        const cells = Array.from(rows[0].cells).map(c => c.textContent.trim());
-        let col = mode === 'value'
-          ? cells.findIndex(t => t.indexOf('$') !== -1)
-          : cells.findIndex((t, i) => i > 0 && /^[0-9,]+$/.test(t));
-        if (col < 0) return;
-        rows.sort((a, b) => num(b.cells[col].textContent) - num(a.cells[col].textContent));
-        rows.forEach(r => body.appendChild(r));
-      }
+    );
+}
+</script>
 
-      /* Reload with the chosen dates. The route reads request.args.get('date_from') and 'date_to' and filters the data. */
-      function applyDates() {
-        const params = new URLSearchParams(window.location.search);
-        params.set('date_from', document.getElementById('repFrom').value);
-        params.set('date_to', document.getElementById('repTo').value);
-        const active = document.querySelector('.tabs .tab-btn.active');
-        if (active) params.set('tab', active.textContent.trim().toLowerCase());
-        window.location.search = params.toString();
-      }
-
-      function switchReportTab(name, btn) {
-        document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const d = reportData[name];
-        document.getElementById('repSummaryCards').innerHTML = d.cards.map(c =>
-          `<div class="stat-card"><div class="stat-label">${c[0]}</div><div class="stat-value">${c[1]}</div></div>`).join('');
-        document.getElementById('repThead').innerHTML = d.head;
-        document.getElementById('repTbody').innerHTML = d.body;
-        repChart.data.datasets[0].data = d.trend;
-        repChart.update();
-        sortReport();
-      }
-
-      function exportReportCSV() {
-        const rows = Array.from(document.querySelectorAll('#repTable tr')).map(tr =>
-          Array.from(tr.children).map(td => '"' + td.innerText.replace(/"/g, '""') + '"').join(',')
-        ).join('\n');
-        const blob = new Blob([rows], { type: 'text/csv' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'ai_freelance_hub_report.csv';
-        a.click();
-      }
-  
-      /* open the tab named in the address, e.g. ?tab=payments (used by the dashboard links) */
-      (function () {
-        const wanted = new URLSearchParams(window.location.search).get('tab');
-        if (!wanted) return;
-        const btn = Array.from(document.querySelectorAll('.tabs .tab-btn')).find(b => b.textContent.trim().toLowerCase() === wanted.toLowerCase());
-        if (btn) btn.click();
-      })();
-  </script>
 {% endblock %}

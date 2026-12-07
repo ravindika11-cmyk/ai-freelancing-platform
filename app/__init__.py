@@ -1,4 +1,4 @@
-"""The Flask application. create_app() builds it.
+﻿"""The Flask application. create_app() builds it.
 
 How it fits together:
   * app/db.py       database helper (everybody)
@@ -50,6 +50,7 @@ def create_app():
         def view(**kwargs):
             return render_template(endpoint + ".html")
         return view
+
 
     for endpoint, rule, roles, idarg in PAGES:
         if endpoint not in app.view_functions:

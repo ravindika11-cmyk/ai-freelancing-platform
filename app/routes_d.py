@@ -421,18 +421,16 @@ def register(app):
         'client_my_projects': client_my_projects,
         'client_project_proposals': client_project_proposals,
         'client_payments': client_payments,
-        'client_complaints': complaints,
-        'freelancer_complaints': complaints,
         'assignment_tracking': tracking,
         'admin_payments': admin_payments,
-        'admin_complaints': admin_complaints,
+
     }
     actions = {
         'client_accept_proposal': accept,
         'client_cancel_project': cancel,
         'assignment_complete': complete,
         'admin_update_payment': update_payment,
-        'admin_update_complaint': update_complaint,
+
     }
     for name, rule, roles, idarg in PAGES:
         if name in views:
