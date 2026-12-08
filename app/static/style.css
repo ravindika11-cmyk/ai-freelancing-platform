@@ -629,7 +629,7 @@ body[data-role="Manager"] .admin-only-control { display: none !important; }
   .main-wrapper [style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
 }
 
-/* Global Lavender Theme - AI-assisted UI styling (ChatGPT) */
+/* Global Lavender Theme */
 
 :root {
     --bg-grey: #e8dffa;

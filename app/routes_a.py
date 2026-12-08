@@ -1,32 +1,16 @@
-
-# Developed with AI assistance (ChatGPT).
-
 from decimal import Decimal, InvalidOperation
 from secrets import token_urlsafe, compare_digest
 
-from flask import (
-    abort,
-    render_template,
-    session,
-    request,
-    redirect,
-    url_for,
-    flash
-)
+from flask import abort, render_template, session, request, redirect, url_for, flash
 
-from app.db import (
-    query_one,
-    query_all,
-    execute,
-    DatabaseError
-)
+from app.db import query_one, query_all, execute, DatabaseError
 
 from app.routing import add_route
-
 
 # ==========================================
 # SECURITY HELPERS
 # ==========================================
+
 
 def csrf_token():
 
@@ -41,10 +25,7 @@ def check_csrf():
     submitted = request.form.get("csrf_token", "")
     expected = session.get("csrf_a", "")
 
-    if not expected or not compare_digest(
-        submitted.encode(),
-        expected.encode()
-    ):
+    if not expected or not compare_digest(submitted.encode(), expected.encode()):
         abort(403)
 
 
@@ -52,23 +33,19 @@ def update_session_name(name):
 
     session["full_name"] = name
 
-    session["initials"] = "".join(
-        word[0] for word in name.split()[:2]
-    ).upper() or "U"
+    session["initials"] = "".join(word[0] for word in name.split()[:2]).upper() or "U"
 
 
 # ==========================================
 # FREELANCER PROFILE
 # ==========================================
 
+
 def freelancer_profile(freelancer_id=None):
 
     user_id = session["user_id"]
 
-    p = query_one(
-        "SELECT * FROM Freelancer WHERE UserID = ?",
-        (user_id,)
-    )
+    p = query_one("SELECT * FROM Freelancer WHERE UserID = ?", (user_id,))
 
     if not p:
         abort(404)
@@ -91,7 +68,7 @@ def freelancer_profile(freelancer_id=None):
         WHERE fs.FreelancerID = ?
         ORDER BY s.SkillName
         """,
-        (fid,)
+        (fid,),
     )
 
     services = query_all(
@@ -106,7 +83,7 @@ def freelancer_profile(freelancer_id=None):
         WHERE fs.FreelancerID = ?
         ORDER BY s.ServiceName
         """,
-        (fid,)
+        (fid,),
     )
 
     rating = query_one(
@@ -115,7 +92,7 @@ def freelancer_profile(freelancer_id=None):
         FROM vw_FreelancerRatings
         WHERE FreelancerID = ?
         """,
-        (fid,)
+        (fid,),
     )
 
     reviews = query_all(
@@ -137,7 +114,7 @@ def freelancer_profile(freelancer_id=None):
             AND r.ReviewerRole = 'Client'
         ORDER BY r.ReviewDate DESC, r.ReviewID DESC
         """,
-        (fid,)
+        (fid,),
     )
 
     return render_template(
@@ -146,7 +123,7 @@ def freelancer_profile(freelancer_id=None):
         skills=skills,
         services=services,
         rating=rating,
-        reviews=reviews
+        reviews=reviews,
     )
 
 
@@ -154,14 +131,12 @@ def freelancer_profile(freelancer_id=None):
 # EDIT FREELANCER PROFILE
 # ==========================================
 
+
 def freelancer_edit_profile():
 
     user_id = session["user_id"]
 
-    p = query_one(
-        "SELECT * FROM Freelancer WHERE UserID = ?",
-        (user_id,)
-    )
+    p = query_one("SELECT * FROM Freelancer WHERE UserID = ?", (user_id,))
 
     if not p:
         abort(404)
@@ -170,38 +145,28 @@ def freelancer_edit_profile():
 
         check_csrf()
 
-        first_name = request.form.get(
-            "first_name", ""
-        ).strip()
+        first_name = request.form.get("first_name", "").strip()
 
-        last_name = request.form.get(
-            "last_name", ""
-        ).strip()
+        last_name = request.form.get("last_name", "").strip()
 
-        phone = request.form.get(
-            "phone", ""
-        ).strip()
+        phone = request.form.get("phone", "").strip()
 
-        country = request.form.get(
-            "country", ""
-        ).strip()
+        country = request.form.get("country", "").strip()
 
-        bio = request.form.get(
-            "bio", ""
-        ).strip()
+        bio = request.form.get("bio", "").strip()
 
-        hourly_rate_text = request.form.get(
-            "hourly_rate", ""
-        ).strip()
+        hourly_rate_text = request.form.get("hourly_rate", "").strip()
 
-        p.update({
-            "FirstName": first_name,
-            "LastName": last_name,
-            "Phone": phone,
-            "Country": country,
-            "Bio": bio,
-            "HourlyRate": hourly_rate_text
-        })
+        p.update(
+            {
+                "FirstName": first_name,
+                "LastName": last_name,
+                "Phone": phone,
+                "Country": country,
+                "Bio": bio,
+                "HourlyRate": hourly_rate_text,
+            }
+        )
 
         error = None
 
@@ -241,9 +206,7 @@ def freelancer_edit_profile():
                 elif hourly_rate > Decimal("999999.99"):
                     error = "Hourly rate is too large."
 
-                elif hourly_rate != hourly_rate.quantize(
-                    Decimal("0.01")
-                ):
+                elif hourly_rate != hourly_rate.quantize(Decimal("0.01")):
                     error = "Use a maximum of two decimal places."
 
             except (InvalidOperation, ValueError):
@@ -255,9 +218,7 @@ def freelancer_edit_profile():
             flash(error, "error")
 
             return render_template(
-                "freelancer_edit_profile.html",
-                p=p,
-                csrf_token=csrf_token()
+                "freelancer_edit_profile.html", p=p, csrf_token=csrf_token()
             )
 
         try:
@@ -281,46 +242,33 @@ def freelancer_edit_profile():
                     country,
                     bio or None,
                     hourly_rate,
-                    user_id
-                )
+                    user_id,
+                ),
             )
 
-            update_session_name(
-                first_name + " " + last_name
-            )
+            update_session_name(first_name + " " + last_name)
 
-            flash(
-                "Your profile has been updated successfully.",
-                "success"
-            )
+            flash("Your profile has been updated successfully.", "success")
 
-            return redirect(
-                url_for("freelancer_profile")
-            )
+            return redirect(url_for("freelancer_profile"))
 
         except DatabaseError as e:
 
             flash(str(e), "error")
 
-    return render_template(
-        "freelancer_edit_profile.html",
-        p=p,
-        csrf_token=csrf_token()
-    )
+    return render_template("freelancer_edit_profile.html", p=p, csrf_token=csrf_token())
 
 
 # ==========================================
 # CLIENT PROFILE
 # ==========================================
 
+
 def client_profile():
 
     user_id = session["user_id"]
 
-    p = query_one(
-        "SELECT * FROM Client WHERE UserID = ?",
-        (user_id,)
-    )
+    p = query_one("SELECT * FROM Client WHERE UserID = ?", (user_id,))
 
     if not p:
         abort(404)
@@ -329,33 +277,27 @@ def client_profile():
 
         check_csrf()
 
-        organization_name = request.form.get(
-            "organisation_name", ""
-        ).strip()
+        organization_name = request.form.get("organisation_name", "").strip()
 
-        contact_name = request.form.get(
-            "contact_name", ""
-        ).strip()
+        contact_name = request.form.get("contact_name", "").strip()
 
-        phone = request.form.get(
-            "phone", ""
-        ).strip()
+        phone = request.form.get("phone", "").strip()
 
-        country = request.form.get(
-            "country", ""
-        ).strip()
+        country = request.form.get("country", "").strip()
 
         client_type = p["ClientType"]
 
         if client_type != "Organization":
             organization_name = ""
 
-        p.update({
-            "OrganizationName": organization_name,
-            "ContactName": contact_name,
-            "Phone": phone,
-            "Country": country
-        })
+        p.update(
+            {
+                "OrganizationName": organization_name,
+                "ContactName": contact_name,
+                "Phone": phone,
+                "Country": country,
+            }
+        )
 
         error = None
 
@@ -391,11 +333,7 @@ def client_profile():
 
             flash(error, "error")
 
-            return render_template(
-                "client_profile.html",
-                p=p,
-                csrf_token=csrf_token()
-            )
+            return render_template("client_profile.html", p=p, csrf_token=csrf_token())
 
         try:
 
@@ -414,41 +352,27 @@ def client_profile():
                     contact_name,
                     phone or None,
                     country,
-                    user_id
-                )
+                    user_id,
+                ),
             )
 
-            name_row = query_one(
-                "SELECT dbo.fn_GetDisplayName(?) AS Name",
-                (user_id,)
-            )
+            name_row = query_one("SELECT dbo.fn_GetDisplayName(?) AS Name", (user_id,))
 
             display_name = (
-                (name_row or {}).get("Name")
-                or organization_name
-                or contact_name
+                (name_row or {}).get("Name") or organization_name or contact_name
             )
 
             update_session_name(display_name)
 
-            flash(
-                "Client profile updated successfully.",
-                "success"
-            )
+            flash("Client profile updated successfully.", "success")
 
-            return redirect(
-                url_for("client_profile")
-            )
+            return redirect(url_for("client_profile"))
 
         except DatabaseError as e:
 
             flash(str(e), "error")
 
-    return render_template(
-        "client_profile.html",
-        p=p,
-        csrf_token=csrf_token()
-    )
+    return render_template("client_profile.html", p=p, csrf_token=csrf_token())
 
 
 # ==========================================
@@ -458,25 +382,18 @@ def client_profile():
 
 # ==========================================
 # ADMIN ACCOUNTS MANAGEMENT
-# Developed with AI assistance (ChatGPT).
 # ==========================================
+
 
 def admin_accounts():
 
-    rows = query_all(
-        """
+    rows = query_all("""
         SELECT *
         FROM vw_UserDirectory
         ORDER BY UserID
-        """
-    )
+        """)
 
-    counts = {
-        "Freelancer": 0,
-        "Client": 0,
-        "Admin": 0,
-        "Manager": 0
-    }
+    counts = {"Freelancer": 0, "Client": 0, "Admin": 0, "Manager": 0}
 
     for row in rows:
         role = row["Role"]
@@ -484,10 +401,7 @@ def admin_accounts():
             counts[role] += 1
 
     return render_template(
-        "admin_accounts.html",
-        rows=rows,
-        counts=counts,
-        csrf_token=csrf_token()
+        "admin_accounts.html", rows=rows, counts=counts, csrf_token=csrf_token()
     )
 
 
@@ -514,30 +428,25 @@ def admin_toggle_account(user_id):
             WHERE UserID = ?
               AND AccountStatus IN ('Active', 'Suspended')
             """,
-            (user_id,)
+            (user_id,),
         )
 
         if not row:
-            flash(
-                "Account not found or status cannot be changed.",
-                "error"
-            )
+            flash("Account not found or status cannot be changed.", "error")
         else:
-            flash(
-                "Account status changed to "
-                + row["AccountStatus"] + ".",
-                "success"
-            )
+            flash("Account status changed to " + row["AccountStatus"] + ".", "success")
 
     except DatabaseError:
         flash("Unable to update account status.", "error")
 
     return redirect(url_for("admin_accounts"))
 
+
 # ==========================================
 # ACTIVE SESSION SECURITY
-# Developed with AI assistance (ChatGPT).
+
 # ==========================================
+
 
 def verify_active_session():
 
@@ -556,7 +465,7 @@ def verify_active_session():
             FROM UserAccount
             WHERE UserID = ?
             """,
-            (user_id,)
+            (user_id,),
         )
 
     except DatabaseError:
@@ -571,10 +480,11 @@ def verify_active_session():
 
         flash(
             "Your account is inactive or your access has changed. Please contact an administrator.",
-            "error"
+            "error",
         )
 
         return redirect(url_for("login"))
+
 
 def register(app):
     app.before_request(verify_active_session)
@@ -585,7 +495,7 @@ def register(app):
         "/freelancer/profile",
         freelancer_profile,
         roles="Freelancer",
-        idarg="freelancer_id"
+        idarg="freelancer_id",
     )
 
     add_route(
@@ -594,7 +504,7 @@ def register(app):
         "/freelancer/profile/edit",
         freelancer_edit_profile,
         roles="Freelancer",
-        methods=("GET", "POST")
+        methods=("GET", "POST"),
     )
 
     add_route(
@@ -603,15 +513,11 @@ def register(app):
         "/client/profile",
         client_profile,
         roles="Client",
-        methods=("GET", "POST")
+        methods=("GET", "POST"),
     )
 
     add_route(
-        app,
-        "admin_accounts",
-        "/admin/accounts",
-        admin_accounts,
-        roles="Admin,Manager"
+        app, "admin_accounts", "/admin/accounts", admin_accounts, roles="Admin,Manager"
     )
 
     add_route(
@@ -620,5 +526,5 @@ def register(app):
         "/admin/accounts/<int:user_id>/toggle",
         admin_toggle_account,
         roles="Admin",
-        methods=("POST",)
+        methods=("POST",),
     )

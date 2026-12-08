@@ -7,8 +7,9 @@ How it fits together:
   * app/routes_*.py ONE file per member (routes_a.py, routes_b.py ...). Each has  def register(app):
                     They are found and loaded automatically, so nobody has to edit this file.
   * app/endpoints.py  list of all pages. Any page nobody has built yet shows its sample HTML ("not built yet").
-Created with AI assistance (Claude).
+
 """
+
 import importlib
 import os
 import pkgutil
@@ -43,28 +44,47 @@ def create_app():
                 if hasattr(module, "register"):
                     module.register(app)
             except Exception as exc:  # one broken file must not stop the others
-                print("!! Could not load app/%s.py: %s: %s" % (mod.name, type(exc).__name__, exc))
+                print(
+                    "!! Could not load app/%s.py: %s: %s"
+                    % (mod.name, type(exc).__name__, exc)
+                )
 
     # ---- pages nobody has built yet: show the sample HTML so the sidebar links never break
     def make_placeholder(endpoint):
         def view(**kwargs):
             return render_template(endpoint + ".html")
-        return view
 
+        return view
 
     for endpoint, rule, roles, idarg in PAGES:
         if endpoint not in app.view_functions:
-            add_route(app, endpoint, rule, make_placeholder(endpoint), roles=roles, idarg=idarg, methods=("GET", "POST"))
+            add_route(
+                app,
+                endpoint,
+                rule,
+                make_placeholder(endpoint),
+                roles=roles,
+                idarg=idarg,
+                methods=("GET", "POST"),
+            )
 
     def make_action_placeholder():
         def view(**kwargs):
             flash("This button is not connected to the database yet.", "error")
             return redirect(request.referrer or url_for("home"))
+
         return view
 
     for endpoint, rule, roles in ACTIONS:
         if endpoint not in app.view_functions:
-            add_route(app, endpoint, rule, make_action_placeholder(), roles=roles, methods=("POST",))
+            add_route(
+                app,
+                endpoint,
+                rule,
+                make_action_placeholder(),
+                roles=roles,
+                methods=("POST",),
+            )
 
     # ---- nice formats for templates:  {{ row.CreatedDate|date }}   {{ row.Amount|money }}
     @app.template_filter("date")
