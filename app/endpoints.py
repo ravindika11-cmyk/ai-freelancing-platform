@@ -3,7 +3,7 @@
 base.html links to ALL of these with url_for(), so every endpoint name must exist or every page breaks.
 create_app() adds a temporary "not built yet" page for any endpoint nobody has written yet,
 so the site always works while the five of us add our real routes one by one.
-Created with AI assistance (Claude).
+
 """
 
 # (endpoint, URL, roles allowed to open it, name of the id in the URL or None)
@@ -43,10 +43,18 @@ ACTIONS = [
     ("admin_toggle_account", "/admin/accounts/<int:user_id>/toggle", "Admin"),
     ("admin_update_payment", "/admin/payments/<int:payment_id>/status", "Admin"),
     ("admin_update_complaint", "/admin/complaints/<int:complaint_id>/status", "Admin"),
-    ("assignment_complete", "/assignment/<int:assignment_id>/complete", "Freelancer,Client"),
+    (
+        "assignment_complete",
+        "/assignment/<int:assignment_id>/complete",
+        "Freelancer,Client",
+    ),
     ("client_cancel_project", "/client/projects/<int:project_id>/cancel", "Client"),
     ("client_accept_proposal", "/client/proposals/<int:proposal_id>/accept", "Client"),
-    ("freelancer_withdraw_proposal", "/freelancer/proposals/<int:proposal_id>/withdraw", "Freelancer"),
+    (
+        "freelancer_withdraw_proposal",
+        "/freelancer/proposals/<int:proposal_id>/withdraw",
+        "Freelancer",
+    ),
 ]
 
 # Where each role lands after login

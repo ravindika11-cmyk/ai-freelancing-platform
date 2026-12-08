@@ -15,8 +15,8 @@ a duplicate). The message is already written in plain English, so a route can do
     except DatabaseError as e:
         flash(str(e), "error")
 
-Created with AI assistance (Claude).
 """
+
 import re
 
 import pyodbc
@@ -33,7 +33,9 @@ class DatabaseError(Exception):
 
 def _connection_string():
     if config is None:
-        raise DatabaseError("config.py is missing. Copy config_example.py to config.py and fill it in.")
+        raise DatabaseError(
+            "config.py is missing. Copy config_example.py to config.py and fill it in."
+        )
     parts = [
         "DRIVER={%s}" % config.DB_DRIVER,
         "SERVER=%s" % config.DB_SERVER,
@@ -51,13 +53,26 @@ def _connection_string():
 def friendly_error(exc):
     """Turn a pyodbc error into a short message for the user."""
     text = " ".join(str(a) for a in exc.args)
-    if any(k in text for k in ("08001", "IM002", "IM004", "28000", "4060", "Login failed", "Cannot open database")):
-        return ("Cannot connect to the database. Check that SQL Server is running and that DB_SERVER, "
-                "DB_NAME and DB_DRIVER in config.py are correct.")
+    if any(
+        k in text
+        for k in (
+            "08001",
+            "IM002",
+            "IM004",
+            "28000",
+            "4060",
+            "Login failed",
+            "Cannot open database",
+        )
+    ):
+        return (
+            "Cannot connect to the database. Check that SQL Server is running and that DB_SERVER, "
+            "DB_NAME and DB_DRIVER in config.py are correct."
+        )
     # pyodbc text looks like: [42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]MESSAGE (50003) (SQLExecDirectW)
     msg = text.split("[SQL Server]")[-1]
-    msg = re.sub(r"\s*\(SQL\w+\)\s*$", "", msg)      # remove (SQLExecDirectW)
-    msg = re.sub(r"\s*\(\d{3,6}\)\s*$", "", msg)     # remove (50003)
+    msg = re.sub(r"\s*\(SQL\w+\)\s*$", "", msg)  # remove (SQLExecDirectW)
+    msg = re.sub(r"\s*\(\d{3,6}\)\s*$", "", msg)  # remove (50003)
     msg = msg.strip(" )'\"")
     return msg or "The database refused this action."
 

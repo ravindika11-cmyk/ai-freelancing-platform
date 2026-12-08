@@ -1,7 +1,6 @@
 """Copy this file to config.py (same folder) and fill in YOUR values.
 config.py is private: it is listed in .gitignore and must NEVER be committed.
 Only config_example.py goes to GitHub.
-Created with AI assistance (Claude).
 """
 
 # The "Server name" you type in the SSMS connect window, e.g. localhost\SQLEXPRESS or .\SQLEXPRESS
