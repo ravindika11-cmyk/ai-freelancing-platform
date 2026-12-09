@@ -6,11 +6,15 @@
 
 
 
-PUSL2019 – Information Management and Retrieval   
+PUSL2019 – Information Management and Retrieval  
 
-Academic Year 2026/2027
+Academic Year 2026/2027  
 
 Group 45
+
+
+
+\---
 
 
 
@@ -18,7 +22,7 @@ Group 45
 
 
 
-AI Freelance Hub is a database-driven web application that connects clients seeking AI services with skilled freelancers. The platform supports project management, proposal submission, assignments, payment recording, reviews, complaints and administrative reporting.
+AI Freelance Hub is a database-driven web application that connects clients seeking AI services with skilled freelancers. The platform supports project management, proposals, assignments, payments, reviews, complaints and management reporting.
 
 
 
@@ -30,7 +34,7 @@ AI Freelance Hub is a database-driven web application that connects clients seek
 
 \- Freelancer and client profile management
 
-\- AI skills, categories and service management
+\- AI categories, skills and service management
 
 \- Project posting and proposal management
 
@@ -46,17 +50,21 @@ AI Freelance Hub is a database-driven web application that connects clients seek
 
 
 
-\- \*\*Frontend:\*\* HTML, CSS, JavaScript, Jinja2
+| Component | Technology |
 
-\- \*\*Backend:\*\* Python, Flask
+|---|---|
 
-\- \*\*Database:\*\* Microsoft SQL Server
+| Frontend | HTML, CSS, JavaScript, Jinja2 |
 
-\- \*\*Database Connectivity:\*\* pyodbc
+| Backend | Python, Flask |
 
-\- \*\*Libraries:\*\* Chart.js, Lucide
+| Database | Microsoft SQL Server |
 
-\- \*\*Version Control:\*\* Git and GitHub
+| Connectivity | pyodbc |
+
+| Libraries | Chart.js, Lucide |
+
+| Version Control | Git and GitHub |
 
 
 
@@ -152,7 +160,7 @@ python -m pip install -r requirements.txt
 
 
 
-Open SQL Server Management Studio and execute the following script for a fresh database installation:
+Open SSMS and execute the following script for a fresh database installation:
 
 
 
@@ -172,7 +180,7 @@ The database contains 16 relational tables, stored procedures, views, functions,
 
 
 
-\*\*Note:\*\* Do not execute `99\_reset.sql` unless a database reset is required and existing data has been backed up.
+> Do not execute `99\_reset.sql` unless a database reset is required and existing data has been backed up.
 
 
 
@@ -192,7 +200,7 @@ Update `config.py` with your local SQL Server instance, ODBC driver, authenticat
 
 
 
-Do not overwrite an existing configuration file unnecessarily or commit private configuration details to GitHub.
+Do not overwrite an existing configuration file unnecessarily or commit private configuration details.
 
 
 
@@ -212,7 +220,7 @@ python tools/check\_connection.py
 
 
 
-For a newly created demonstration database, execute:
+For a newly created local demonstration database, execute:
 
 
 
@@ -236,7 +244,7 @@ python run.py
 
 
 
-Open http://127.0.0.1:5000 in your browser.
+Open \[http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 
 
 
@@ -248,17 +256,39 @@ Open http://127.0.0.1:5000 in your browser.
 
 |---|---|
 
-| Freelancer | nethmi.perera |
+| Freelancer | `nethmi.perera` |
 
-| Client | technova |
+| Client | `technova` |
 
-| Administrator | admin.malsha |
+| Administrator | `admin.malsha` |
 
-| Manager | mgr.chamari |
+| Manager | `mgr.chamari` |
 
 
 
 Use the demonstration password configured by the local password initialization utility.
+
+
+
+\## Administrator and Manager Registration
+
+
+
+1\. Open the Sign Up page.
+
+2\. Select Administrator or Manager as the account role.
+
+3\. Enter the required account details.
+
+4\. Enter the staff registration code configured for the selected role.
+
+5\. Submit the registration form.
+
+6\. Log in using the newly created account.
+
+
+
+Staff registration codes should be configured locally and kept private.
 
 
 
@@ -306,7 +336,17 @@ The team collaborated using GitHub branches, commits and pull requests.
 
 
 
-The project uses third-party technologies and libraries, including \[Flask](https://flask.palletsprojects.com/), \[pyodbc](https://github.com/mkleehammer/pyodbc), \[Chart.js](https://www.chartjs.org/) and \[Lucide](https://lucide.dev/), subject to their respective licenses.
+The project uses the following third-party libraries and technologies, subject to their respective licenses:
+
+
+
+\- \[Flask](https://flask.palletsprojects.com/)
+
+\- \[pyodbc](https://github.com/mkleehammer/pyodbc)
+
+\- \[Chart.js](https://www.chartjs.org/)
+
+\- \[Lucide](https://lucide.dev/)
 
 
 
@@ -318,5 +358,9 @@ Generative AI tools, including ChatGPT and Claude, were used to assist with sele
 
 
 
-Developed for academic and educational purposes. The application is a coursework prototype and is not intended for production use.
+Developed for academic and educational purposes.
+
+
+
+NSBM Green University | University of Plymouth
 
