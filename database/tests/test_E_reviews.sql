@@ -1,4 +1,4 @@
--- test E: Tests for Module E (Reviews, complaints and reports)
+
 USE AIFreelanceDB;
 GO
 

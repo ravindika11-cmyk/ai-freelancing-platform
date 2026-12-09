@@ -1,4 +1,4 @@
--- 03D: Sample data for Module D (Assignments and payments)
+-- Sample data for Assignments and payments
 USE AIFreelanceDB;
 GO
 

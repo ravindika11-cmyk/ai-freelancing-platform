@@ -1,5 +1,5 @@
--- 99: Delete the whole database so you can rebuild it from script 01.
--- WARNING: this deletes all data. Only run it on your own machine.
+-- Delete the whole database so you can rebuild it from script 01.
+
 USE master;
 GO
 

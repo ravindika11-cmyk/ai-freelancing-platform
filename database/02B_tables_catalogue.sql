@@ -1,4 +1,4 @@
--- 02B: Tables for Module B (Catalogue and skills)
+-- Tables for Catalogue and skills
 USE AIFreelanceDB;
 GO
 SET QUOTED_IDENTIFIER ON;

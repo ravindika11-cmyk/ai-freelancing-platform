@@ -1,4 +1,4 @@
--- 05: Indexes on columns that are searched or joined often
+--Indexes on columns that are searched or joined often
 USE AIFreelanceDB;
 GO
 

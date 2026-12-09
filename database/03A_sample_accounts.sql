@@ -1,13 +1,12 @@
--- 03A: Sample data for Module A. Owner: Wathsarani. 
--- 03A: Sample data for Module A (Accounts)
+
+--  Sample data for Accounts
 USE AIFreelanceDB;
 GO
 
 SET NOCOUNT ON;
 GO
 
--- The demo password hash (password: Demo@1234) is kept in a variable, written in short
--- pieces.
+
 DECLARE @DemoHash VARCHAR(255) =
  'scrypt:32768:8:1$ycZMmGalVduNgm9H$d72c5f1b215d14'
  + '6dd625607e51564c7e862b60112d135d2be9c58eed3e7329'

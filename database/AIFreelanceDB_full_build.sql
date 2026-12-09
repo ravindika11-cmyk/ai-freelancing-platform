@@ -1,12 +1,12 @@
 -- AIFreelanceDB full build: all scripts in run order.
 
 -- ==== FILE: 01_create_database.sql ====
--- 01: Create the database (run this first)
+--Create the database (run this first)
 IF DB_ID('AIFreelanceDB') IS NULL
     CREATE DATABASE AIFreelanceDB;
 GO
 -- ==== FILE: 02A_tables_accounts.sql ====
--- 02A: Tables for Module A, Accounts. Owner: Wathsarani. 
+-- Tables for Accounts. 
 
 USE AIFreelanceDB;
 GO
@@ -85,7 +85,7 @@ CREATE TABLE Staff (
 );
 GO
 -- ==== FILE: 02B_tables_catalogue.sql ====
--- 02B: Tables for Module B (Catalogue and skills)
+-- Tables for Catalogue and skills
 USE AIFreelanceDB;
 GO
 SET QUOTED_IDENTIFIER ON;
@@ -153,7 +153,7 @@ REFERENCES AIService (ServiceID) ON DELETE NO ACTION ON UPDATE NO ACTION
 );
 GO
 -- ==== FILE: 02C_tables_projects.sql ====
--- 02C: Tables for Module C (Projects and proposals)
+--Tables for Projects and proposals
 USE AIFreelanceDB;
 GO
 
@@ -217,7 +217,7 @@ CREATE TABLE Proposal (
 GO
 
 -- ==== FILE: 02D_tables_payments.sql ====
--- 02D: Tables for Module D (Assignments and payments)
+-- Tables for Assignments and payments
 USE AIFreelanceDB;
 GO
 
@@ -264,7 +264,7 @@ CREATE UNIQUE INDEX UX_Payment_TransactionRef
     WHERE TransactionRef IS NOT NULL;
 GO
 -- ==== FILE: 02E_tables_reviews.sql ====
--- 02E: Tables for Module E, Reviews and complaints (run after 02D). Owner: Yeshika. 
+-- Tables for  Reviews and complaints 
 USE AIFreelanceDB;
 GO
 SET QUOTED_IDENTIFIER ON;
@@ -306,16 +306,15 @@ CREATE TABLE Complaint (
 );
 GO
 -- ==== FILE: 03A_sample_accounts.sql ====
--- 03A: Sample data for Module A. Owner: Wathsarani. 
--- 03A: Sample data for Module A (Accounts)
+
+--  Sample data for Accounts
 USE AIFreelanceDB;
 GO
 
 SET NOCOUNT ON;
 GO
 
--- The demo password hash (password: Demo@1234) is kept in a variable, written in short
--- pieces.
+
 DECLARE @DemoHash VARCHAR(255) =
  'scrypt:32768:8:1$ycZMmGalVduNgm9H$d72c5f1b215d14'
  + '6dd625607e51564c7e862b60112d135d2be9c58eed3e7329'
@@ -463,8 +462,8 @@ VALUES
  (N'Harsha Jayawardena', 30);
 GO
 -- ==== FILE: 03B_sample_catalogue.sql ====
--- 03B: Sample data for Module B (run after 03A). Owner: Onadi. 
--- 03B: Sample data for Module B (Catalogue and skills)
+-
+-- Sample data for Catalogue and skills
 USE AIFreelanceDB;
 GO
 SET NOCOUNT ON;
@@ -590,7 +589,7 @@ VALUES
 (10, 11, 600, 'Available');
 GO 
 -- ==== FILE: 03C_sample_projects.sql ====
--- 03C: Sample data for Module C (Projects and proposals)
+--  Sample data for Projects and proposals
 USE AIFreelanceDB;
 GO
 
@@ -679,7 +678,7 @@ VALUES
 (13, 9, 4600, 100, N'I can build the model and deploy it for your team.', '2026-11-21', 'Pending');
 GO
 -- ==== FILE: 03D_sample_payments.sql ====
--- 03D: Sample data for Module D (Assignments and payments)
+-- Sample data for Assignments and payments
 USE AIFreelanceDB;
 GO
 
@@ -723,7 +722,7 @@ VALUES
 (3,  150,  '2026-05-26', 'Credit Card',   'Refunded', 'TXN-A03-R01');
 GO
 -- ==== FILE: 03E_sample_reviews.sql ====
--- 03E: Sample data for Module E (run after 03D). Owner: Yeshika.
+--  Sample data for Reviews and complaints
 
 USE AIFreelanceDB;
 GO
@@ -770,12 +769,12 @@ GO
 
 
 -- ==== FILE: 04A_objects_accounts.sql ====
--- 04A: Views, functions, procedures and trigger for Module A. Owner: Wathsarani.
+-- Views, functions, procedures and trigger 
 
 USE AIFreelanceDB;
 GO
 
--- ============================ VIEW ============================
+
 -- One row per user with their display name and country, whatever their role.
 CREATE OR ALTER VIEW vw_UserDirectory AS
 SELECT u.UserID, u.Username, u.Email, u.Role, u.AccountStatus, u.CreatedDate,
@@ -788,7 +787,7 @@ FROM UserAccount u
  LEFT JOIN Staff s ON s.UserID = u.UserID;
 GO
 
--- ============================ FUNCTION ============================
+
 -- Returns the name to show for an account (freelancer name, client contact name
 -- or staff name).
 CREATE OR ALTER FUNCTION fn_GetDisplayName (@UserID INT)
@@ -801,7 +800,7 @@ BEGIN
 END;
 GO
 
--- ============================ PROCEDURES ============================
+
 -- Registers a new user and creates the matching profile row in ONE transaction.
 -- Freelancer : @FirstName + @LastName + @Country are required
 -- Client : @FirstName is the contact name; @Country is required;
@@ -884,7 +883,7 @@ BEGIN
 END;
 GO
 
--- ============================ TRIGGER ============================
+
 -- A staff profile may only belong to an account whose role is Admin or Manager.
 CREATE OR ALTER TRIGGER trg_Staff_CheckAccountRole
 ON Staff
@@ -905,13 +904,11 @@ BEGIN
 END; 
 GO
 -- ==== FILE: 04B_objects_catalogue.sql ====
--- 04B: Views, functions, procedures and trigger for Module B (run after all 03 files). Owner: Onadi. 
+-- Views, functions, procedures and trigger 
 
--- 04B: Views, functions, procedures and trigger for Module B
 USE AIFreelanceDB;
 GO
 
--- ============================ VIEWS ============================
 
 CREATE OR ALTER VIEW vw_FreelancerSkills AS
 SELECT f.FreelancerID, f.FirstName + N' ' + f.LastName AS FreelancerName,
@@ -932,7 +929,7 @@ LEFT JOIN Project p ON p.ServiceID = s.ServiceID
 GROUP BY s.ServiceID, s.ServiceName, c.CategoryName;
 GO
 
--- ============================ FUNCTION ============================
+
 
 CREATE OR ALTER FUNCTION fn_CountFreelancersBySkill (@SkillID INT)
 RETURNS INT
@@ -947,7 +944,7 @@ BEGIN
 END;
 GO
 
--- ============================ PROCEDURES ============================
+
 
 CREATE OR ALTER PROCEDURE sp_AddFreelancerSkill
     @FreelancerID INT,
@@ -1013,7 +1010,7 @@ BEGIN
 END;
 GO
 
--- ============================ TRIGGER ============================
+
 
 CREATE OR ALTER TRIGGER trg_FreelancerService_CheckRate
 ON FreelancerService
@@ -1036,7 +1033,7 @@ END;
 GO
 
 -- ==== FILE: 04C_objects_projects.sql ====
--- 04C: Views, functions, procedures and triggers for Module C (Projects and proposals)
+--  Views, functions, procedures and triggers for Projects and proposals
 USE AIFreelanceDB;
 GO
 
@@ -1217,7 +1214,7 @@ BEGIN
 END;
 GO
 -- ==== FILE: 04D_objects_payments.sql ====
--- 04D: Views, functions, procedures and triggers for Module D (Assignments and payments)
+--  Views, functions, procedures and triggers for Assignments and payment
 USE AIFreelanceDB;
 GO
 
@@ -1366,11 +1363,8 @@ BEGIN
 END;
 GO
 -- ==== FILE: 04E_objects_reviews.sql ====
--- 04E: Views, functions, procedures and trigger for Module E (run after all 03 files). Owner: Yeshika. 
+-- Views, functions, procedures and trigger 
 
-
-
--- 04E: Views, functions, procedures and triggers for Module E (Reviews, complaints and reports). Owner: Yeshika.
 USE AIFreelanceDB;
 GO
 
@@ -1524,7 +1518,7 @@ GO
 
 
 -- ==== FILE: 05_indexes.sql ====
--- 05: Indexes on columns that are searched or joined often
+--Indexes on columns that are searched or joined often
 USE AIFreelanceDB;
 GO
 

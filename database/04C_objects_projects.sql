@@ -1,4 +1,4 @@
--- 04C: Views, functions, procedures and triggers for Module C (Projects and proposals)
+--  Views, functions, procedures and triggers for Projects and proposals
 USE AIFreelanceDB;
 GO
 

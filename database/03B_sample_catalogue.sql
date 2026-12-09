@@ -1,5 +1,5 @@
--- 03B: Sample data for Module B (run after 03A). Owner: Onadi. 
--- 03B: Sample data for Module B (Catalogue and skills)
+-
+-- Sample data for Catalogue and skills
 USE AIFreelanceDB;
 GO
 SET NOCOUNT ON;

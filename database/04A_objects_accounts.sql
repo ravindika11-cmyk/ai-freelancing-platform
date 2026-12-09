@@ -1,9 +1,9 @@
--- 04A: Views, functions, procedures and trigger for Module A. Owner: Wathsarani.
+-- Views, functions, procedures and trigger 
 
 USE AIFreelanceDB;
 GO
 
--- ============================ VIEW ============================
+
 -- One row per user with their display name and country, whatever their role.
 CREATE OR ALTER VIEW vw_UserDirectory AS
 SELECT u.UserID, u.Username, u.Email, u.Role, u.AccountStatus, u.CreatedDate,
@@ -16,7 +16,7 @@ FROM UserAccount u
  LEFT JOIN Staff s ON s.UserID = u.UserID;
 GO
 
--- ============================ FUNCTION ============================
+
 -- Returns the name to show for an account (freelancer name, client contact name
 -- or staff name).
 CREATE OR ALTER FUNCTION fn_GetDisplayName (@UserID INT)
@@ -29,7 +29,7 @@ BEGIN
 END;
 GO
 
--- ============================ PROCEDURES ============================
+
 -- Registers a new user and creates the matching profile row in ONE transaction.
 -- Freelancer : @FirstName + @LastName + @Country are required
 -- Client : @FirstName is the contact name; @Country is required;
@@ -112,7 +112,7 @@ BEGIN
 END;
 GO
 
--- ============================ TRIGGER ============================
+
 -- A staff profile may only belong to an account whose role is Admin or Manager.
 CREATE OR ALTER TRIGGER trg_Staff_CheckAccountRole
 ON Staff
