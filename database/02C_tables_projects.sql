@@ -1,4 +1,4 @@
--- 02C: Tables for Module C (Projects and proposals)
+--Tables for Projects and proposals
 USE AIFreelanceDB;
 GO
 

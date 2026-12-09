@@ -1,4 +1,4 @@
--- test_D: Tests for Module D (Assignments and payments)
+
 USE AIFreelanceDB;
 GO
 

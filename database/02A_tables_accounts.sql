@@ -1,4 +1,4 @@
--- 02A: Tables for Module A, Accounts. Owner: Wathsarani. 
+-- Tables for Accounts. 
 
 USE AIFreelanceDB;
 GO

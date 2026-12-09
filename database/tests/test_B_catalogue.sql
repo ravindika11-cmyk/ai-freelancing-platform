@@ -1,4 +1,4 @@
--- test_B: Tests for Module B (Catalogue and skills)
+
 USE AIFreelanceDB;
 GO
 

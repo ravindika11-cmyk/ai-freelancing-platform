@@ -1,4 +1,4 @@
--- 02E: Tables for Module E, Reviews and complaints (run after 02D). Owner: Yeshika. 
+-- Tables for  Reviews and complaints 
 USE AIFreelanceDB;
 GO
 SET QUOTED_IDENTIFIER ON;

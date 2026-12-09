@@ -1,4 +1,4 @@
--- test_C: Tests for Module C (Projects and proposals)
+
 USE AIFreelanceDB;
 GO
 

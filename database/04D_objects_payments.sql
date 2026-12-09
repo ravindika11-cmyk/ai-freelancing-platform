@@ -1,4 +1,4 @@
--- 04D: Views, functions, procedures and triggers for Module D (Assignments and payments)
+--  Views, functions, procedures and triggers for Assignments and payment
 USE AIFreelanceDB;
 GO
 

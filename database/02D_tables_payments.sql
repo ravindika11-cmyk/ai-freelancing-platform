@@ -1,4 +1,4 @@
--- 02D: Tables for Module D (Assignments and payments)
+-- Tables for Assignments and payments
 USE AIFreelanceDB;
 GO
 

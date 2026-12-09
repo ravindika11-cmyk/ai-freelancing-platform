@@ -1,4 +1,4 @@
--- 03C: Sample data for Module C (Projects and proposals)
+--  Sample data for Projects and proposals
 USE AIFreelanceDB;
 GO
 

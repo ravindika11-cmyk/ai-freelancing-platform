@@ -1,8 +1,5 @@
--- 04E: Views, functions, procedures and trigger for Module E (run after all 03 files). Owner: Yeshika. 
+-- Views, functions, procedures and trigger 
 
-
-
--- 04E: Views, functions, procedures and triggers for Module E (Reviews, complaints and reports). Owner: Yeshika.
 USE AIFreelanceDB;
 GO
 
